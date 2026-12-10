@@ -68,6 +68,35 @@ ul.task-list li input[type="checkbox"] {
   }
 }</script>
 
+  <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN") {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
 
 <link rel="stylesheet" href="styles.css">
 </head>
@@ -113,7 +142,14 @@ ul.task-list li input[type="checkbox"] {
 <!-- sidebar -->
 <!-- margin-sidebar -->
     <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
-        
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#shows-individual-sbp-trajectories" id="toc-shows-individual-sbp-trajectories" class="nav-link active" data-scroll-target="#shows-individual-sbp-trajectories">Shows Individual SBP trajectories</a></li>
+  <li><a href="#r12.3-estimated-variance-covariance-structure-of-the-fitted-model-m12.1" id="toc-r12.3-estimated-variance-covariance-structure-of-the-fitted-model-m12.1" class="nav-link" data-scroll-target="#r12.3-estimated-variance-covariance-structure-of-the-fitted-model-m12.1">R12.3: Estimated variance-covariance structure of the fitted model M12.1</a></li>
+  </ul>
+</nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content">
@@ -144,8 +180,1325 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
+<section id="shows-individual-sbp-trajectories" class="level1">
+<h1>Shows Individual SBP trajectories</h1>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="project1_files/figure-html/xyplots-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="project1_files/figure-html/xyplots-2.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    1   1-2 1-2-3   1-3   2-3 
+    8    25  2575    37     8 </code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Female   Male 
+  4957   2916 </code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>   
+    Female Male
+  1   1669  976
+  2   1639  969
+  3   1649  971</code></pre>
+</div>
+</div>
+<div class="cell">
+<div class="cell-output-display">
+<table class="table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: right;">YearsFromV1</th>
+<th style="text-align: left;">sex</th>
+<th style="text-align: right;">n</th>
+<th style="text-align: right;">mean_sbp</th>
+<th style="text-align: right;">sd_sbp</th>
+<th style="text-align: right;">median_sbp</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0</td>
+<td style="text-align: left;">Female</td>
+<td style="text-align: right;">1672</td>
+<td style="text-align: right;">125.2695</td>
+<td style="text-align: right;">15.47267</td>
+<td style="text-align: right;">123.83</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">0</td>
+<td style="text-align: left;">Male</td>
+<td style="text-align: right;">977</td>
+<td style="text-align: right;">127.5444</td>
+<td style="text-align: right;">15.67067</td>
+<td style="text-align: right;">125.66</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">4</td>
+<td style="text-align: left;">Female</td>
+<td style="text-align: right;">763</td>
+<td style="text-align: right;">126.8369</td>
+<td style="text-align: right;">19.12146</td>
+<td style="text-align: right;">123.00</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">4</td>
+<td style="text-align: left;">Male</td>
+<td style="text-align: right;">452</td>
+<td style="text-align: right;">126.3473</td>
+<td style="text-align: right;">15.68049</td>
+<td style="text-align: right;">125.00</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">5</td>
+<td style="text-align: left;">Female</td>
+<td style="text-align: right;">756</td>
+<td style="text-align: right;">127.1303</td>
+<td style="text-align: right;">18.58274</td>
+<td style="text-align: right;">125.66</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">5</td>
+<td style="text-align: left;">Male</td>
+<td style="text-align: right;">455</td>
+<td style="text-align: right;">127.1752</td>
+<td style="text-align: right;">16.43550</td>
+<td style="text-align: right;">125.00</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">6</td>
+<td style="text-align: left;">Female</td>
+<td style="text-align: right;">124</td>
+<td style="text-align: right;">127.2740</td>
+<td style="text-align: right;">20.99309</td>
+<td style="text-align: right;">124.00</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">6</td>
+<td style="text-align: left;">Male</td>
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">125.8762</td>
+<td style="text-align: right;">18.06213</td>
+<td style="text-align: right;">122.50</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">7</td>
+<td style="text-align: left;">Female</td>
+<td style="text-align: right;">569</td>
+<td style="text-align: right;">127.3234</td>
+<td style="text-align: right;">19.10057</td>
+<td style="text-align: right;">125.00</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">7</td>
+<td style="text-align: left;">Male</td>
+<td style="text-align: right;">359</td>
+<td style="text-align: right;">127.7465</td>
+<td style="text-align: right;">15.27677</td>
+<td style="text-align: right;">126.00</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">8</td>
+<td style="text-align: left;">Female</td>
+<td style="text-align: right;">794</td>
+<td style="text-align: right;">126.3564</td>
+<td style="text-align: right;">19.17465</td>
+<td style="text-align: right;">124.00</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">8</td>
+<td style="text-align: left;">Male</td>
+<td style="text-align: right;">464</td>
+<td style="text-align: right;">127.8211</td>
+<td style="text-align: right;">17.62203</td>
+<td style="text-align: right;">127.00</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">9</td>
+<td style="text-align: left;">Female</td>
+<td style="text-align: right;">236</td>
+<td style="text-align: right;">128.0085</td>
+<td style="text-align: right;">20.21985</td>
+<td style="text-align: right;">126.00</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">9</td>
+<td style="text-align: left;">Male</td>
+<td style="text-align: right;">120</td>
+<td style="text-align: right;">129.8000</td>
+<td style="text-align: right;">18.29524</td>
+<td style="text-align: right;">125.00</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">10</td>
+<td style="text-align: left;">Female</td>
+<td style="text-align: right;">81</td>
+<td style="text-align: right;">124.9753</td>
+<td style="text-align: right;">21.94309</td>
+<td style="text-align: right;">122.00</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">10</td>
+<td style="text-align: left;">Male</td>
+<td style="text-align: right;">42</td>
+<td style="text-align: right;">129.9286</td>
+<td style="text-align: right;">17.31402</td>
+<td style="text-align: right;">128.50</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">11</td>
+<td style="text-align: left;">Female</td>
+<td style="text-align: right;">19</td>
+<td style="text-align: right;">140.0000</td>
+<td style="text-align: right;">20.57237</td>
+<td style="text-align: right;">143.00</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">11</td>
+<td style="text-align: left;">Male</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">143.4286</td>
+<td style="text-align: right;">31.49528</td>
+<td style="text-align: right;">132.00</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="project1_files/figure-html/bwsbppervisitbysex-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<div class="cell">
+<div class="cell-output-display">
+<table class="table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: right;">visit</th>
+<th style="text-align: left;">sex</th>
+<th style="text-align: right;">total</th>
+<th style="text-align: right;">missing</th>
+<th style="text-align: right;">percent_missing</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">1</td>
+<td style="text-align: left;">Female</td>
+<td style="text-align: right;">1673</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0.06</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1</td>
+<td style="text-align: left;">Male</td>
+<td style="text-align: right;">980</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">0.31</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">2</td>
+<td style="text-align: left;">Female</td>
+<td style="text-align: right;">1673</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0.12</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">2</td>
+<td style="text-align: left;">Male</td>
+<td style="text-align: right;">980</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.00</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">3</td>
+<td style="text-align: left;">Female</td>
+<td style="text-align: right;">1673</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0.12</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">3</td>
+<td style="text-align: left;">Male</td>
+<td style="text-align: right;">980</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0.10</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="cell">
+<div class="cell-output-display">
+<table class="table table-sm table-striped small">
+<caption>Summary for lm1</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">term</th>
+<th style="text-align: right;">estimate</th>
+<th style="text-align: right;">std.error</th>
+<th style="text-align: right;">statistic</th>
+<th style="text-align: right;">p.value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">(Intercept)</td>
+<td style="text-align: right;">125.446</td>
+<td style="text-align: right;">0.396</td>
+<td style="text-align: right;">316.547</td>
+<td style="text-align: right;">0.000</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">YearsFromV1</td>
+<td style="text-align: right;">0.210</td>
+<td style="text-align: right;">0.074</td>
+<td style="text-align: right;">2.829</td>
+<td style="text-align: right;">0.005</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">sexMale</td>
+<td style="text-align: right;">1.647</td>
+<td style="text-align: right;">0.653</td>
+<td style="text-align: right;">2.523</td>
+<td style="text-align: right;">0.012</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">YearsFromV1:sexMale</td>
+<td style="text-align: right;">-0.116</td>
+<td style="text-align: right;">0.123</td>
+<td style="text-align: right;">-0.948</td>
+<td style="text-align: right;">0.343</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="cell-output-display">
+<table class="table table-sm table-striped small">
+<caption>Summary for gls1</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: right;">Value</th>
+<th style="text-align: right;">Std.Error</th>
+<th style="text-align: right;">t-value</th>
+<th style="text-align: right;">p-value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">(Intercept)</td>
+<td style="text-align: right;">125.446</td>
+<td style="text-align: right;">0.396</td>
+<td style="text-align: right;">316.547</td>
+<td style="text-align: right;">0.000</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">YearsFromV1</td>
+<td style="text-align: right;">0.210</td>
+<td style="text-align: right;">0.074</td>
+<td style="text-align: right;">2.829</td>
+<td style="text-align: right;">0.005</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">sexMale</td>
+<td style="text-align: right;">1.647</td>
+<td style="text-align: right;">0.653</td>
+<td style="text-align: right;">2.523</td>
+<td style="text-align: right;">0.012</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">YearsFromV1:sexMale</td>
+<td style="text-align: right;">-0.116</td>
+<td style="text-align: right;">0.123</td>
+<td style="text-align: right;">-0.948</td>
+<td style="text-align: right;">0.343</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="cell-output-display">
+<table class="table table-sm table-striped small">
+<caption>Model Matrix lm1</caption>
+<thead>
+<tr class="header">
+<th style="text-align: right;">(Intercept)</th>
+<th style="text-align: right;">YearsFromV1</th>
+<th style="text-align: right;">sexMale</th>
+<th style="text-align: right;">YearsFromV1:sexMale</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">8</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="cell-output-display">
+<table class="table table-sm table-striped small">
+<caption>ANOVA for lm1</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: right;">Df</th>
+<th style="text-align: right;">Sum Sq</th>
+<th style="text-align: right;">Mean Sq</th>
+<th style="text-align: right;">F value</th>
+<th style="text-align: right;">Pr(&gt;F)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">YearsFromV1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">2408.961</td>
+<td style="text-align: right;">2408.961</td>
+<td style="text-align: right;">7.973</td>
+<td style="text-align: right;">0.005</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">sex</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">2480.695</td>
+<td style="text-align: right;">2480.695</td>
+<td style="text-align: right;">8.211</td>
+<td style="text-align: right;">0.004</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">YearsFromV1:sex</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">271.570</td>
+<td style="text-align: right;">271.570</td>
+<td style="text-align: right;">0.899</td>
+<td style="text-align: right;">0.343</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Residuals</td>
+<td style="text-align: right;">7869</td>
+<td style="text-align: right;">2377433.419</td>
+<td style="text-align: right;">302.126</td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: right;">NA</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="project1_files/figure-html/lm1residnorm-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="project1_files/figure-html/lm1residnorm-2.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<div class="cell">
+<div class="cell-output-display">
+<table class="table table-sm table-striped small">
+<caption>Summary for lm2</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">term</th>
+<th style="text-align: right;">estimate</th>
+<th style="text-align: right;">std.error</th>
+<th style="text-align: right;">statistic</th>
+<th style="text-align: right;">p.value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">(Intercept)</td>
+<td style="text-align: right;">103.835</td>
+<td style="text-align: right;">1.397</td>
+<td style="text-align: right;">74.331</td>
+<td style="text-align: right;">0.000</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">YearsFromV1</td>
+<td style="text-align: right;">-0.314</td>
+<td style="text-align: right;">0.070</td>
+<td style="text-align: right;">-4.495</td>
+<td style="text-align: right;">0.000</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">sexMale</td>
+<td style="text-align: right;">2.779</td>
+<td style="text-align: right;">0.606</td>
+<td style="text-align: right;">4.586</td>
+<td style="text-align: right;">0.000</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">HTNYes</td>
+<td style="text-align: right;">10.669</td>
+<td style="text-align: right;">0.419</td>
+<td style="text-align: right;">25.466</td>
+<td style="text-align: right;">0.000</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">age</td>
+<td style="text-align: right;">0.273</td>
+<td style="text-align: right;">0.017</td>
+<td style="text-align: right;">16.087</td>
+<td style="text-align: right;">0.000</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">BMI</td>
+<td style="text-align: right;">0.018</td>
+<td style="text-align: right;">0.027</td>
+<td style="text-align: right;">0.661</td>
+<td style="text-align: right;">0.509</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">YearsFromV1:sexMale</td>
+<td style="text-align: right;">-0.124</td>
+<td style="text-align: right;">0.113</td>
+<td style="text-align: right;">-1.099</td>
+<td style="text-align: right;">0.272</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="cell">
+<div class="cell-output-display">
+<table class="table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: right;">nobs.lm1.</th>
+<th style="text-align: right;">nobs.lm2.</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">7873</td>
+<td style="text-align: right;">7873</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="cell-output-display">
+<table class="table table-sm table-striped small">
+<caption>Two way anova for lm1 and lm2</caption>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Res.Df</th>
+<th style="text-align: right;">RSS</th>
+<th style="text-align: right;">Df</th>
+<th style="text-align: right;">Sum of Sq</th>
+<th style="text-align: right;">F</th>
+<th style="text-align: right;">Pr(&gt;F)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">7869</td>
+<td style="text-align: right;">2377433</td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: right;">NA</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">7866</td>
+<td style="text-align: right;">2006260</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">371173.6</td>
+<td style="text-align: right;">485.09</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="project1_files/figure-html/lm2resid-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="project1_files/figure-html/lm2resid-2.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="project1_files/figure-html/lm2resid-3.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<section id="linear-model-with-heterogenous-variance" class="level4">
+<h4 class="anchored" data-anchor-id="linear-model-with-heterogenous-variance">Linear Model with Heterogenous Variance</h4>
+<p>Estimates and confidence intervals for timepoint-specific variance for model M9.1</p>
+<ol type="a">
+<li>Selected results for the model with timepoint-specific variances</li>
+</ol>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code>Generalized least squares fit by REML
+  Model: lm1.form 
+  Data: longway_model 
+       AIC     BIC    logLik
+  67222.57 67285.3 -33602.28
+
+Variance function:
+ Structure: Different standard deviations per stratum
+ Formula: ~1 | visit.f 
+ Parameter estimates:
+       1        2        3 
+1.000000 1.153062 1.193067 
+
+Coefficients:
+                       Value Std.Error  t-value p-value
+(Intercept)        125.28199 0.3804957 329.2600  0.0000
+visit.f2             1.59541 0.5837711   2.7329  0.0063
+visit.f3             1.54457 0.5944352   2.5984  0.0094
+sex.fMale            2.26156 0.6263796   3.6105  0.0003
+visit.f2:sex.fMale  -2.44206 0.9591165  -2.5462  0.0109
+visit.f3:sex.fMale  -0.88317 0.9773138  -0.9037  0.3662
+
+ Correlation: 
+                   (Intr) vst.f2 vst.f3 sx.fMl v.2:.M
+visit.f2           -0.652                            
+visit.f3           -0.640  0.417                     
+sex.fMale          -0.607  0.396  0.389              
+visit.f2:sex.fMale  0.397 -0.609 -0.254 -0.653       
+visit.f3:sex.fMale  0.389 -0.254 -0.608 -0.641  0.419
+
+Standardized residuals:
+       Min         Q1        Med         Q3        Max 
+-2.1855613 -0.7083810 -0.1188926  0.5556942  4.0945574 
+
+Residual standard error: 15.54454 
+Degrees of freedom: 7873 total; 7867 residual</code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Variance function structure of class varIdent representing
+       1        2        3 
+1.000000 1.153062 1.193067 </code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Approximate 95% confidence intervals
+
+ Variance function:
+     lower     est.    upper
+2 1.109670 1.153062 1.198151
+3 1.148467 1.193067 1.239400
+
+ Residual standard error:
+   lower     est.    upper 
+15.13105 15.54454 15.96933 </code></pre>
+</div>
+</div>
+<ol start="2" type="a">
+<li>REML-based LR test of homoskedacity.</li>
+</ol>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code>Approximate 95% confidence intervals
+
+ Coefficients:
+                         lower        est.      upper
+(Intercept)        124.4480550 125.2819892 126.115923
+visit.f2             0.4106662   1.5954116   2.780157
+visit.f3             0.3616407   1.5445723   2.727504
+sex.fMale            0.8887165   2.2615559   3.634395
+visit.f2:sex.fMale  -4.3890340  -2.4420630  -0.495092
+visit.f3:sex.fMale  -2.8284078  -0.8831741   1.062060
+
+ Residual standard error:
+   lower     est.    upper 
+17.11246 17.37981 17.65571 </code></pre>
+</div>
+<div class="cell-output-display">
+<table class="table table-sm table-striped small">
+<caption>two way anova of M6.1 and M9.1 where <span class="math inline">\(M6.1 \subset M9.1\)</span></caption>
+<colgroup>
+<col style="width: 3%">
+<col style="width: 63%">
+<col style="width: 3%">
+<col style="width: 1%">
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 5%">
+<col style="width: 3%">
+<col style="width: 4%">
+<col style="width: 4%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: left;">call</th>
+<th style="text-align: right;">Model</th>
+<th style="text-align: right;">df</th>
+<th style="text-align: right;">AIC</th>
+<th style="text-align: right;">BIC</th>
+<th style="text-align: right;">logLik</th>
+<th style="text-align: left;">Test</th>
+<th style="text-align: right;">L.Ratio</th>
+<th style="text-align: right;">p-value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">fm6.1</td>
+<td style="text-align: left;">gls(model = lm1.form, data = longway_model, na.action = na.omit)</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">67307.88</td>
+<td style="text-align: right;">67356.67</td>
+<td style="text-align: right;">-33646.94</td>
+<td style="text-align: left;"></td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: right;">NA</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">fm9.1</td>
+<td style="text-align: left;">gls(model = lm1.form, data = longway_model, weights = varIdent(form = ~1 | visit.f), na.action = na.omit)</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">67222.57</td>
+<td style="text-align: right;">67285.30</td>
+<td style="text-align: right;">-33602.28</td>
+<td style="text-align: left;">1 vs 2</td>
+<td style="text-align: right;">89.31393</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<ol type="a">
+<li>Models with various variance functions</li>
+</ol>
+<ol start="2" type="a">
+<li>Test of the variance structure: equal power of time for the two sexes</li>
+</ol>
+<div class="cell">
+<div class="cell-output-display">
+<table class="table table-sm table-striped small">
+<caption>Two way ANOVA of M9.2 and M9.3 where <span class="math inline">\(M9.2 \subset M9.3\)</span></caption>
+<colgroup>
+<col style="width: 3%">
+<col style="width: 63%">
+<col style="width: 3%">
+<col style="width: 1%">
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 5%">
+<col style="width: 3%">
+<col style="width: 4%">
+<col style="width: 4%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: left;">call</th>
+<th style="text-align: right;">Model</th>
+<th style="text-align: right;">df</th>
+<th style="text-align: right;">AIC</th>
+<th style="text-align: right;">BIC</th>
+<th style="text-align: right;">logLik</th>
+<th style="text-align: left;">Test</th>
+<th style="text-align: right;">L.Ratio</th>
+<th style="text-align: right;">p-value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">fm9.2</td>
+<td style="text-align: left;">gls(model = lm1.form, data = longway_model, weights = varPower(form = ~visit), na.action = na.omit)</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">67223.87</td>
+<td style="text-align: right;">67279.63</td>
+<td style="text-align: right;">-33603.94</td>
+<td style="text-align: left;"></td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: right;">NA</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">fm9.3</td>
+<td style="text-align: left;">gls(model = lm1.form, data = longway_model, weights = varPower(form = ~visit | sex.f), na.action = na.omit)</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">67179.87</td>
+<td style="text-align: right;">67242.61</td>
+<td style="text-align: right;">-33580.94</td>
+<td style="text-align: left;">1 vs 2</td>
+<td style="text-align: right;">45.99779</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<ol start="3" type="a">
+<li>Test of the variance structure: power of time vs time-point specific variances</li>
+</ol>
+<div class="cell">
+<div class="cell-output-display">
+<table class="table table-sm table-striped small">
+<caption>Two Way ANOVA comparison of M9.1 and M9.2</caption>
+<colgroup>
+<col style="width: 3%">
+<col style="width: 62%">
+<col style="width: 3%">
+<col style="width: 1%">
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 5%">
+<col style="width: 3%">
+<col style="width: 4%">
+<col style="width: 5%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: left;">call</th>
+<th style="text-align: right;">Model</th>
+<th style="text-align: right;">df</th>
+<th style="text-align: right;">AIC</th>
+<th style="text-align: right;">BIC</th>
+<th style="text-align: right;">logLik</th>
+<th style="text-align: left;">Test</th>
+<th style="text-align: right;">L.Ratio</th>
+<th style="text-align: right;">p-value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">fm9.1</td>
+<td style="text-align: left;">gls(model = lm1.form, data = longway_model, weights = varIdent(form = ~1 | visit.f), na.action = na.omit)</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">67222.57</td>
+<td style="text-align: right;">67285.30</td>
+<td style="text-align: right;">-33602.28</td>
+<td style="text-align: left;"></td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: right;">NA</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">fm9.2</td>
+<td style="text-align: left;">gls(model = lm1.form, data = longway_model, weights = varPower(form = ~visit), na.action = na.omit)</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">67223.87</td>
+<td style="text-align: right;">67279.63</td>
+<td style="text-align: right;">-33603.94</td>
+<td style="text-align: left;">1 vs 2</td>
+<td style="text-align: right;">3.30222</td>
+<td style="text-align: right;">0.0691863</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<ol start="4" type="a">
+<li>Test of the variance structure: power of the mean value equal to one</li>
+</ol>
+<div class="cell">
+<div class="cell-output-display">
+<table class="table table-sm table-striped small">
+<caption>Two way ANOVA of M9.2 and M9.1 where <span class="math inline">\(M9.5 \subset M9.4\)</span></caption>
+<colgroup>
+<col style="width: 3%">
+<col style="width: 59%">
+<col style="width: 3%">
+<col style="width: 1%">
+<col style="width: 5%">
+<col style="width: 5%">
+<col style="width: 5%">
+<col style="width: 4%">
+<col style="width: 5%">
+<col style="width: 5%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: left;">call</th>
+<th style="text-align: right;">Model</th>
+<th style="text-align: right;">df</th>
+<th style="text-align: right;">AIC</th>
+<th style="text-align: right;">BIC</th>
+<th style="text-align: right;">logLik</th>
+<th style="text-align: left;">Test</th>
+<th style="text-align: right;">L.Ratio</th>
+<th style="text-align: right;">p-value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">fm9.5</td>
+<td style="text-align: left;">gls(model = lm1.form, data = longway_model, weights = varPower(fixed = 1), na.action = na.omit)</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">67302.47</td>
+<td style="text-align: right;">67351.26</td>
+<td style="text-align: right;">-33644.24</td>
+<td style="text-align: left;"></td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: right;">NA</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">fm9.4</td>
+<td style="text-align: left;">gls(model = lm1.form, data = longway_model, weights = varPower(), na.action = na.omit)</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">67296.12</td>
+<td style="text-align: right;">67351.88</td>
+<td style="text-align: right;">-33640.06</td>
+<td style="text-align: left;">1 vs 2</td>
+<td style="text-align: right;">8.354987</td>
+<td style="text-align: right;">0.0038463</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<ol start="5" type="a">
+<li>AIC for models M9.1-M9.5</li>
+</ol>
+<div class="cell">
+<div class="cell-output-display">
+<table class="table table-sm table-striped small">
+<caption>Nonnested models, Smaller AIC <span class="math inline">\(\approx\)</span> better fit</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: right;">df</th>
+<th style="text-align: right;">AIC</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">fm9.1</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">67222.57</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">fm9.2</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">67223.87</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">fm9.3</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">67179.87</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">fm9.4</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">67296.12</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">fm9.5</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">67302.47</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>M9.3 has the best fit as it has the lowest AIC.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="project1_files/figure-html/m9.3resplots-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="project1_files/figure-html/m9.3resplots-2.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="project1_files/figure-html/m9.3resplots-3.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="r12.1-longway_model-trial-empirical-semivariograms-for-pearson-residuals-for-model-m9.3." class="level4">
+<h4 class="anchored" data-anchor-id="r12.1-longway_model-trial-empirical-semivariograms-for-pearson-residuals-for-model-m9.3.">R12.1 longway_model Trial: Empirical semivariograms for Pearson residuals for model M9.3.</h4>
+<p><strong>a) per time difference</strong></p>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="project1_files/figure-html/vrg1-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="r12.2-model-m12.1-with-a-compund-symmetry-correlation-structure" class="level4">
+<h4 class="anchored" data-anchor-id="r12.2-model-m12.1-with-a-compund-symmetry-correlation-structure">R12.2: Model M12.1 with a compund symmetry correlation structure</h4>
+<p><strong>a) fitting model M12.1</strong></p>
+<p><strong>b) 95%ci for the variance covariance parameter</strong></p>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code>Approximate 95% confidence intervals
+
+ Correlation structure:
+        lower      est.     upper
+Rho 0.4268083 0.4503909 0.4735544
+
+ Variance function:
+            lower       est.     upper
+Male   0.04238797 0.08198354 0.1215791
+Female 0.17042908 0.20497731 0.2395255
+
+ Residual standard error:
+   lower     est.    upper 
+15.28686 15.69115 16.10612 </code></pre>
+</div>
+</div>
+</section>
+</section>
+<section id="r12.3-estimated-variance-covariance-structure-of-the-fitted-model-m12.1" class="level1">
+<h1>R12.3: Estimated variance-covariance structure of the fitted model M12.1</h1>
+<p><strong>a) Marginal var-cov structure</strong></p>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code>Marginal variance covariance matrix
+        Visit 1 Visit 2 Visit 3
+Visit 1  246.21  127.82  138.90
+Visit 2  127.82  327.13  160.10
+Visit 3  138.90  160.10  386.28
+  Standard Deviations: 15.691 18.087 19.654 </code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Marginal correlation matrix
+        Visit 1 Visit 2 Visit 3
+Visit 1 1.00000 0.45039 0.45039
+Visit 2 0.45039 1.00000 0.45039
+Visit 3 0.45039 0.45039 1.00000</code></pre>
+</div>
+</div>
+<p><strong>b) Test of independence vs compound symmetry correlation structure</strong></p>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code>          Model df      AIC      BIC    logLik   Test  L.Ratio p-value
+fm12.1ind     1  9 67179.87 67242.61 -33580.94                        
+fm12.1        2 10 65754.65 65824.35 -32867.32 1 vs 2 1427.223  &lt;.0001</code></pre>
+</div>
+</div>
+<section id="r12.4-model-m12.2-with-an-ar1-correlation-structure" class="level4">
+<h4 class="anchored" data-anchor-id="r12.4-model-m12.2-with-an-ar1-correlation-structure">R12.4 Model M12.2 with an AR(1) correlation structure</h4>
+<p><strong>a) Fitting model M12.2</strong></p>
+<p><strong>b) 95% CI</strong></p>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code>Approximate 95% confidence intervals
+
+ Correlation structure:
+         lower      est.     upper
+Phi1 0.4426816 0.4650173 0.4867763
+
+ Variance function:
+            lower       est.     upper
+Male   0.04015538 0.08268908 0.1252228
+Female 0.16835153 0.20461969 0.2408878
+
+ Residual standard error:
+   lower     est.    upper 
+15.26069 15.66824 16.08666 </code></pre>
+</div>
+</div>
+</section>
+<section id="r12.5-estimated-variance-covariance-structure-of-the-fitted-model-m12.2-with-an-ar1-correlation-structure" class="level4">
+<h4 class="anchored" data-anchor-id="r12.5-estimated-variance-covariance-structure-of-the-fitted-model-m12.2-with-an-ar1-correlation-structure">R12.5 Estimated variance-covariance structure of the fitted model M12.2 with an AR(1) correlation structure</h4>
+<p><strong>a) The marginal variance-covariance structure</strong></p>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code>Marginal variance covariance matrix
+        Visit 1 Visit 2 Visit 3
+Visit 1 245.490  131.55  66.467
+Visit 2 131.550  326.01 164.720
+Visit 3  66.467  164.72 384.850
+  Standard Deviations: 15.668 18.056 19.618 </code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Marginal correlation matrix
+        Visit 1 Visit 2 Visit 3
+Visit 1    1.00    0.47    0.22
+Visit 2    0.47    1.00    0.47
+Visit 3    0.22    0.47    1.00</code></pre>
+</div>
+</div>
+<p><strong>b) Compound-symmetry vs autoregressive correlation (nonnested models)</strong></p>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code>       df      AIC
+fm12.1 10 65754.65
+fm12.2 10 65911.80</code></pre>
+</div>
+</div>
+</section>
+<section id="r12.6-model-m12.3-with-a-general-correlational-structure" class="level4">
+<h4 class="anchored" data-anchor-id="r12.6-model-m12.3-with-a-general-correlational-structure">R12.6 Model M12.3 with a general correlational structure</h4>
+<p><strong>a) Fitting model M12.3</strong></p>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code>       df      AIC
+fm12.1 10 65754.65
+fm12.2 10 65911.80
+fm12.3 12 65747.22</code></pre>
+</div>
+</div>
+<p><strong>b) 95% CIs for variance-covariance parameters</strong></p>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code>Approximate 95% confidence intervals
+
+ Correlation structure:
+             lower      est.     upper
+cor(1,2) 0.4245279 0.4551233 0.4846806
+cor(1,3) 0.3846086 0.4174525 0.4492408
+cor(2,3) 0.4466802 0.4769107 0.5060536
+
+ Variance function:
+            lower       est.     upper
+Male   0.04634464 0.08731712 0.1282896
+Female 0.17388842 0.20873096 0.2435735
+
+ Residual standard error:
+   lower     est.    upper 
+15.24135 15.64642 16.06226 </code></pre>
+</div>
+</div>
+</section>
+<section id="r12.7-estimated-variance-covariance-structure-of-the-fitted-model-m12.3-with-a-general-variance-covariance-structure" class="level4">
+<h4 class="anchored" data-anchor-id="r12.7-estimated-variance-covariance-structure-of-the-fitted-model-m12.3-with-a-general-variance-covariance-structure">R12.7 Estimated variance-covariance structure of the fitted model M12.3 with a general variance-covariance structure</h4>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code>Marginal variance covariance matrix
+        Visit 1 Visit 2 Visit 3
+Visit 1  244.81  128.76  128.54
+Visit 2  128.76  326.96  169.70
+Visit 3  128.54  169.70  387.27
+  Standard Deviations: 15.646 18.082 19.679 </code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Marginal correlation matrix
+        Visit 1 Visit 2 Visit 3
+Visit 1 1.00000 0.45512 0.41745
+Visit 2 0.45512 1.00000 0.47691
+Visit 3 0.41745 0.47691 1.00000</code></pre>
+</div>
+</div>
+</section>
+<section id="r12.8-tests-of-hypotheses-about-the-variance-covariance-parameters-of-model-m12.3" class="level4">
+<h4 class="anchored" data-anchor-id="r12.8-tests-of-hypotheses-about-the-variance-covariance-parameters-of-model-m12.3">R12.8 Tests of hypotheses about the variance-covariance parameters of model M12.3</h4>
+<p><strong>a) Autoregressive of order 1 vs.&nbsp;a general correlation structure</strong></p>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code>       Model df      AIC      BIC    logLik   Test  L.Ratio p-value
+fm12.2     1 10 65911.80 65981.50 -32945.90                        
+fm12.3     2 12 65747.22 65830.87 -32861.61 1 vs 2 168.5725  &lt;.0001</code></pre>
+</div>
+</div>
+<p><strong>b) Power-of-time variance function vs.&nbsp;timepoint-specific variances</strong></p>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code>       df      AIC
+fm12.3 12 65747.22
+fmA.vc 12 65775.01</code></pre>
+</div>
+</div>
+</section>
+<section id="r12.9-residual-plots-for-model-m12.3" class="level4">
+<h4 class="anchored" data-anchor-id="r12.9-residual-plots-for-model-m12.3">R12.9 Residual plots for model M12.3</h4>
+<p><strong>a) Plots (and boxplots) of raw residuals</strong></p>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="project1_files/figure-html/newkitty-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>b) Plots of Pearson residuals vs fitted values</strong></p>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="project1_files/figure-html/mrPear-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="project1_files/figure-html/mrPear-2.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="project1_files/figure-html/mrPear-3.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>c) Plots (and boxplots) of normalized residuals</strong></p>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="project1_files/figure-html/boxezandstuffz-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="project1_files/figure-html/boxezandstuffz-2.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="r12.10-sequential-f-tests-for-fixed-effects-of-model-m12.3" class="level4">
+<h4 class="anchored" data-anchor-id="r12.10-sequential-f-tests-for-fixed-effects-of-model-m12.3">R12.10 Sequential F-tests for fixed effects of model M12.3</h4>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code>Denom. DF: 7867 
+              numDF   F-value p-value
+(Intercept)       1 232184.79  &lt;.0001
+visit.f           2      7.03  0.0009
+sex.f             1      6.07  0.0138
+visit.f:sex.f     2      6.85  0.0011</code></pre>
+</div>
+</div>
+</section>
+<section id="r12.11-likelihood-ratio-and-sequential-f-tests-of-hypotheses-about-the-fixed-effects-for-models-m12.3a-m12.4-and-m12.5" class="level4">
+<h4 class="anchored" data-anchor-id="r12.11-likelihood-ratio-and-sequential-f-tests-of-hypotheses-about-the-fixed-effects-for-models-m12.3a-m12.4-and-m12.5">R12.11 Likelihood ratio and sequential F-tests of hypotheses about the fixed effects for models M12.3a, M12.4, and M12.5</h4>
+<p><strong>a) Models needed for LR test</strong></p>
+<p><strong>b) LR test for the mean linear time trend and interaction term</strong></p>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code>        df      AIC
+fm12.3a 12 65748.33
+fm12.4  10 65753.52</code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>       Model df      AIC      BIC    logLik   Test  L.Ratio p-value
+fm12.4     1 10 65753.52 65823.23 -32866.76                        
+fm12.5     2  9 65754.30 65817.04 -32868.15 1 vs 2 2.784461  0.0952</code></pre>
+</div>
+</div>
+<p><strong>c) Sequential-approach F-tests for terms in model M12.5</strong></p>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code>Denom. DF: 7870 
+            numDF   F-value p-value
+(Intercept)     1 232283.34  &lt;.0001
+YearsFromV1     1     15.78  0.0001
+sex.f           1      6.02  0.0141</code></pre>
+</div>
+</div>
+</section>
+<section id="the-estimated-variance-covariance-and-correlation-matrices-for-the-model-m12.5" class="level4">
+<h4 class="anchored" data-anchor-id="the-estimated-variance-covariance-and-correlation-matrices-for-the-model-m12.5">The estimated variance-covariance and correlation matrices for the model M12.5</h4>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code>Marginal variance covariance matrix
+        Visit 1 Visit 2 Visit 3
+Visit 1  244.94  128.26  128.53
+Visit 2  128.26  326.82  169.23
+Visit 3  128.53  169.23  386.88
+  Standard Deviations: 15.651 18.078 19.669 </code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Marginal correlation matrix
+        Visit 1 Visit 2 Visit 3
+Visit 1 1.00000 0.45334 0.41752
+Visit 2 0.45334 1.00000 0.47592
+Visit 3 0.41752 0.47592 1.00000</code></pre>
+</div>
+</div>
 
 
+</section>
+</section>
 
 </main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
