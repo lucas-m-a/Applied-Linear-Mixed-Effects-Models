@@ -944,7 +944,7 @@ visit.f3:sex.fMale  -2.8284078  -0.8831741   1.062060
 <div class="cell">
 <div class="cell-output-display">
 <table class="table table-sm table-striped small">
-<caption>Two way ANOVA of M9.2 and M9.3 where <span class="math inline">\(M9.2 \subset M9.3\)</span></caption>
+<caption>Likelihood-ratio test comparing M9.2 and M9.3 where <span class="math inline">\(M9.2 \subset M9.3\)</span></caption>
 <colgroup>
 <col style="width: 3%">
 <col style="width: 63%">
@@ -1001,68 +1001,6 @@ visit.f3:sex.fMale  -2.8284078  -0.8831741   1.062060
 </div>
 </div>
 <ol start="3" type="a">
-<li>Test of the variance structure: power of time vs time-point specific variances</li>
-</ol>
-<div class="cell">
-<div class="cell-output-display">
-<table class="table table-sm table-striped small">
-<caption>Two Way ANOVA comparison of M9.1 and M9.2</caption>
-<colgroup>
-<col style="width: 3%">
-<col style="width: 62%">
-<col style="width: 3%">
-<col style="width: 1%">
-<col style="width: 4%">
-<col style="width: 4%">
-<col style="width: 5%">
-<col style="width: 3%">
-<col style="width: 4%">
-<col style="width: 5%">
-</colgroup>
-<thead>
-<tr class="header">
-<th style="text-align: left;"></th>
-<th style="text-align: left;">call</th>
-<th style="text-align: right;">Model</th>
-<th style="text-align: right;">df</th>
-<th style="text-align: right;">AIC</th>
-<th style="text-align: right;">BIC</th>
-<th style="text-align: right;">logLik</th>
-<th style="text-align: left;">Test</th>
-<th style="text-align: right;">L.Ratio</th>
-<th style="text-align: right;">p-value</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td style="text-align: left;">fm9.1</td>
-<td style="text-align: left;">gls(model = lm1.form, data = longway_model, weights = varIdent(form = ~1 | visit.f), na.action = na.omit)</td>
-<td style="text-align: right;">1</td>
-<td style="text-align: right;">9</td>
-<td style="text-align: right;">67222.57</td>
-<td style="text-align: right;">67285.30</td>
-<td style="text-align: right;">-33602.28</td>
-<td style="text-align: left;"></td>
-<td style="text-align: right;">NA</td>
-<td style="text-align: right;">NA</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">fm9.2</td>
-<td style="text-align: left;">gls(model = lm1.form, data = longway_model, weights = varPower(form = ~visit), na.action = na.omit)</td>
-<td style="text-align: right;">2</td>
-<td style="text-align: right;">8</td>
-<td style="text-align: right;">67223.87</td>
-<td style="text-align: right;">67279.63</td>
-<td style="text-align: right;">-33603.94</td>
-<td style="text-align: left;">1 vs 2</td>
-<td style="text-align: right;">3.30222</td>
-<td style="text-align: right;">0.0691863</td>
-</tr>
-</tbody>
-</table>
-</div>
-</div>
-<ol start="4" type="a">
 <li>Test of the variance structure: power of the mean value equal to one</li>
 </ol>
 <div class="cell">
@@ -1124,7 +1062,7 @@ visit.f3:sex.fMale  -2.8284078  -0.8831741   1.062060
 </table>
 </div>
 </div>
-<ol start="5" type="a">
+<ol start="4" type="a">
 <li>AIC for models M9.1-M9.5</li>
 </ol>
 <div class="cell">
@@ -1206,8 +1144,8 @@ visit.f3:sex.fMale  -2.8284078  -0.8831741   1.062060
 </div>
 </div>
 </section>
-<section id="r12.2-model-m12.1-with-a-compund-symmetry-correlation-structure" class="level4">
-<h4 class="anchored" data-anchor-id="r12.2-model-m12.1-with-a-compund-symmetry-correlation-structure">R12.2: Model M12.1 with a compund symmetry correlation structure</h4>
+<section id="r12.2-model-m12.1-with-a-compound-symmetry-correlation-structure" class="level4">
+<h4 class="anchored" data-anchor-id="r12.2-model-m12.1-with-a-compound-symmetry-correlation-structure">R12.2: Model M12.1 with a compound symmetry correlation structure</h4>
 <p><strong>a) fitting model M12.1</strong></p>
 <p><strong>b) 95%ci for the variance covariance parameter</strong></p>
 <div class="cell">
