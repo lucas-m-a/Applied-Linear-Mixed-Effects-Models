@@ -1,12 +1,5 @@
 [
   {
-    "objectID": "project1.html",
-    "href": "project1.html",
-    "title": "Applied-Linear-Mixed-Effects-Models",
-    "section": "",
-    "text": "Code\n#fixing diab3cat\n\n#diab3cat 0 non, 1 pre, 2 diabetic\ndiab_levels &lt;- c(\n  \"Non-Diabetic\",\n  \"Pre-Diabetic\",\n  \"Diabetic\"\n)\n\nanalysis1$diab3cat &lt;- factor(\n  analysis1$diab3cat,\n  levels = diab_levels\n)\n\nanalysis2$diab3cat &lt;- factor(\n  analysis2$diab3cat,\n  levels = 0:2,\n  labels = diab_levels\n)\n\nanalysis3$diab3cat &lt;- factor(\n  analysis3$diab3cat,\n  levels = 0:2,\n  labels = diab_levels\n)\n\nkable(data.frame(A1 = unique(analysis1$diab3cat), A2 = unique(analysis2$diab3cat), A3 = unique(analysis3$diab3cat)), caption = \"Diabetes Levels per Analysis\")\n\n\n\nDiabetes Levels per Analysis\n\n\nA1\nA2\nA3\n\n\n\n\nPre-Diabetic\nPre-Diabetic\nPre-Diabetic\n\n\nDiabetic\nDiabetic\nDiabetic\n\n\nNon-Diabetic\nNon-Diabetic\nNon-Diabetic\n\n\nNA\nNA\nNA\n\n\n\n\n\n\n\nCode\n#fixing DialysisEver\nnames(analysis2)[names(analysis2) == \"dialysisEver\"] &lt;- \"DialysisEver\"\n\nanalysis1$DialysisEver &lt;- factor(\n  analysis1$DialysisEver,\n  levels = c(\"No\", \"Yes\")\n)\n\nanalysis2$DialysisEver &lt;- factor(\n  analysis2$DialysisEver,\n  levels = c(0, 1),\n  labels = c(\"No\", \"Yes\")\n)\n\nanalysis3$DialysisEver &lt;- factor(\n  analysis3$DialysisEver,\n  levels = c(0, 1),\n  labels = c(\"No\", \"Yes\")\n)\n\nunique(analysis1$DialysisEver)\n\n\n[1] No   &lt;NA&gt; Yes \nLevels: No Yes\n\n\nCode\nunique(analysis2$DialysisEver)\n\n\n[1] &lt;NA&gt;\nLevels: No Yes\n\n\nCode\nunique(analysis3$DialysisEver)\n\n\n[1] No  Yes\nLevels: No Yes\n\n\n\n\nCode\nkable(data.frame(A1 = c(\"No\", \"NA\", \"Yes\"), A2 = c(\"NA\", \"\", \"\"),A3 = c(\"No\", \"Yes\", \"\")),caption = \"Dialysis History Levels per Analysis\")\n\n\n\nDialysis History Levels per Analysis\n\n\nA1\nA2\nA3\n\n\n\n\nNo\nNA\nNo\n\n\nNA\n\nYes\n\n\nYes"
-  },
-  {
     "objectID": "index.html",
     "href": "index.html",
     "title": "Applied-Linear-Mixed-Effects-Models",
