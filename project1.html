@@ -21,6 +21,40 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
+/* CSS for syntax highlighting */
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
 </style>
 
 
@@ -146,7 +180,39 @@ window.Quarto = {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#shows-individual-sbp-trajectories" id="toc-shows-individual-sbp-trajectories" class="nav-link active" data-scroll-target="#shows-individual-sbp-trajectories">Shows Individual SBP trajectories</a></li>
+  <li><a href="#modeling-objectives" id="toc-modeling-objectives" class="nav-link active" data-scroll-target="#modeling-objectives">1. Modeling Objectives</a></li>
+  <li><a href="#data-preparation" id="toc-data-preparation" class="nav-link" data-scroll-target="#data-preparation">2. Data Preparation</a>
+  <ul class="collapse">
+  <li><a href="#data-cleaning-and-merging" id="toc-data-cleaning-and-merging" class="nav-link" data-scroll-target="#data-cleaning-and-merging">Data Cleaning and Merging</a></li>
+  </ul></li>
+  <li><a href="#exploratory-data-analysis" id="toc-exploratory-data-analysis" class="nav-link" data-scroll-target="#exploratory-data-analysis">3. Exploratory Data Analysis</a>
+  <ul class="collapse">
+  <li><a href="#sbp-trajectories" id="toc-sbp-trajectories" class="nav-link" data-scroll-target="#sbp-trajectories">SBP Trajectories</a></li>
+  <li><a href="#distribution-of-subjects-across-visits" id="toc-distribution-of-subjects-across-visits" class="nav-link" data-scroll-target="#distribution-of-subjects-across-visits">Distribution of Subjects Across Visits</a></li>
+  <li><a href="#descriptive-statistics-of-sbp" id="toc-descriptive-statistics-of-sbp" class="nav-link" data-scroll-target="#descriptive-statistics-of-sbp">Descriptive Statistics of SBP</a></li>
+  <li><a href="#distribution-of-sbp-by-visit-and-sex" id="toc-distribution-of-sbp-by-visit-and-sex" class="nav-link" data-scroll-target="#distribution-of-sbp-by-visit-and-sex">Distribution of SBP by Visit and Sex</a></li>
+  <li><a href="#missing-sbp-measurements" id="toc-missing-sbp-measurements" class="nav-link" data-scroll-target="#missing-sbp-measurements">Missing SBP Measurements</a></li>
+  </ul></li>
+  <li><a href="#initial-linear-regression-models" id="toc-initial-linear-regression-models" class="nav-link" data-scroll-target="#initial-linear-regression-models">4. Initial Linear Regression Models</a>
+  <ul class="collapse">
+  <li><a href="#initial-linear-model-lm1" id="toc-initial-linear-model-lm1" class="nav-link" data-scroll-target="#initial-linear-model-lm1">Initial Linear Model (lm1)</a></li>
+  <li><a href="#initial-model-diagnostics" id="toc-initial-model-diagnostics" class="nav-link" data-scroll-target="#initial-model-diagnostics">Initial Model Diagnostics</a></li>
+  <li><a href="#adjust-linear-model-lm2" id="toc-adjust-linear-model-lm2" class="nav-link" data-scroll-target="#adjust-linear-model-lm2">Adjust Linear Model (lm2)</a></li>
+  <li><a href="#comparison-of-initial-and-adjusted-models" id="toc-comparison-of-initial-and-adjusted-models" class="nav-link" data-scroll-target="#comparison-of-initial-and-adjusted-models">Comparison of Initial and Adjusted Models</a></li>
+  <li><a href="#adjusted-model-diagnostics" id="toc-adjusted-model-diagnostics" class="nav-link" data-scroll-target="#adjusted-model-diagnostics">Adjusted Model Diagnostics</a></li>
+  </ul></li>
+  <li><a href="#modeling-heterogeneous-variance" id="toc-modeling-heterogeneous-variance" class="nav-link" data-scroll-target="#modeling-heterogeneous-variance">5. Modeling Heterogeneous Variance</a>
+  <ul class="collapse">
+  <li><a href="#timepoint-specific-variaance-model-m9.1" id="toc-timepoint-specific-variaance-model-m9.1" class="nav-link" data-scroll-target="#timepoint-specific-variaance-model-m9.1">Timepoint Specific Variaance Model (M9.1)</a></li>
+  <li><a href="#homogeneous-versus-heterogeneous-variance" id="toc-homogeneous-versus-heterogeneous-variance" class="nav-link" data-scroll-target="#homogeneous-versus-heterogeneous-variance">Homogeneous versus Heterogeneous Variance</a></li>
+  <li><a href="#alternative-variance-functions" id="toc-alternative-variance-functions" class="nav-link" data-scroll-target="#alternative-variance-functions">Alternative Variance Functions</a></li>
+  <li><a href="#comparison-of-alternative-variance-structures" id="toc-comparison-of-alternative-variance-structures" class="nav-link" data-scroll-target="#comparison-of-alternative-variance-structures">Comparison of Alternative Variance Structures</a>
+  <ul class="collapse">
+  <li><a href="#power-of-the-mean" id="toc-power-of-the-mean" class="nav-link" data-scroll-target="#power-of-the-mean">Power of the Mean</a></li>
+  <li><a href="#aic-comparison-of-variance-models" id="toc-aic-comparison-of-variance-models" class="nav-link" data-scroll-target="#aic-comparison-of-variance-models">AIC Comparison of Variance Models</a></li>
+  </ul></li>
+  <li><a href="#residual-diagnostics-for-m9.3" id="toc-residual-diagnostics-for-m9.3" class="nav-link" data-scroll-target="#residual-diagnostics-for-m9.3">Residual Diagnostics for M9.3</a></li>
+  </ul></li>
   <li><a href="#r12.3-estimated-variance-covariance-structure-of-the-fitted-model-m12.1" id="toc-r12.3-estimated-variance-covariance-structure-of-the-fitted-model-m12.1" class="nav-link" data-scroll-target="#r12.3-estimated-variance-covariance-structure-of-the-fitted-model-m12.1">R12.3: Estimated variance-covariance structure of the fitted model M12.1</a></li>
   </ul>
 </nav>
@@ -180,8 +246,22 @@ window.Quarto = {
 </header>
 
 
-<section id="shows-individual-sbp-trajectories" class="level1">
-<h1>Shows Individual SBP trajectories</h1>
+<section id="modeling-objectives" class="level1">
+<h1>1. Modeling Objectives</h1>
+<p>The primary objective of this project is to examine the longitudinal changes in systolic blood pressure (SBP) from the Jackson Heart Study data and determine whether these changes differ between female and male patients. The main focuses will be assessing differences in means, differences between sexes, assessing whether measures by visits are correlated, and deciding which correlation structure and combination of assessed measures provides the most informative model.</p>
+</section>
+<section id="data-preparation" class="level1">
+<h1>2. Data Preparation</h1>
+<section id="data-cleaning-and-merging" class="level2">
+<h2 class="anchored" data-anchor-id="data-cleaning-and-merging">Data Cleaning and Merging</h2>
+<p>Categorical variables diabetes status and dialysis history were examined and appropriately converted into factors with consistent labeling between the three analysis datasets. The three datasets correspond to each visit, and were combined to into a single longitudinal dataset. The datasets were stacked into a long dataset containing the repeated measures for each subject. The combined data was then assessed to verify the number of visits completed by each subject and that there were no duplicate entries for visits or subjects. Variables common to all three datasets were then kept to create a consistent dataset for analysis. A modeling dataset was extrapolated by converting visit and sex into factors and removing observations with missing values in any required modeling variables.</p>
+</section>
+</section>
+<section id="exploratory-data-analysis" class="level1">
+<h1>3. Exploratory Data Analysis</h1>
+<section id="sbp-trajectories" class="level2">
+<h2 class="anchored" data-anchor-id="sbp-trajectories">SBP Trajectories</h2>
+<p>Separate plots are created for females and males to examine potential differences in longitudinal patterns for indivual SBP trajectories.</p>
 <div class="cell">
 <div class="cell-output-display">
 <div>
@@ -198,6 +278,10 @@ window.Quarto = {
 </div>
 </div>
 </div>
+</section>
+<section id="distribution-of-subjects-across-visits" class="level2">
+<h2 class="anchored" data-anchor-id="distribution-of-subjects-across-visits">Distribution of Subjects Across Visits</h2>
+<p>The number of subjects contributing observations at each visit was examined to ensure data completeness. Visit patters and the distribution of subjects by sex were also assessed and summarized.</p>
 <div class="cell">
 <div class="cell-output cell-output-stdout">
 <pre><code>
@@ -217,6 +301,10 @@ Female   Male
   3   1649  971</code></pre>
 </div>
 </div>
+</section>
+<section id="descriptive-statistics-of-sbp" class="level2">
+<h2 class="anchored" data-anchor-id="descriptive-statistics-of-sbp">Descriptive Statistics of SBP</h2>
+<p>Descriptive staistics including sample size, mean, standard deviation, and median SBP were calculated by sex and time since the first visit.</p>
 <div class="cell">
 <div class="cell-output-display">
 <table class="table table-sm table-striped small">
@@ -379,6 +467,10 @@ Female   Male
 </table>
 </div>
 </div>
+</section>
+<section id="distribution-of-sbp-by-visit-and-sex" class="level2">
+<h2 class="anchored" data-anchor-id="distribution-of-sbp-by-visit-and-sex">Distribution of SBP by Visit and Sex</h2>
+<p>Boxplots were created to compare the distribution of SBP across visits and between sexes. Females had a slight increase in maximum range over the three visits while males appear to remain more level. Visit two had a higher upper whisker than visits one and three for both sexes. Males appear to have slightly more grouped whiskers than females.</p>
 <div class="cell">
 <div class="cell-output-display">
 <div>
@@ -388,6 +480,10 @@ Female   Male
 </div>
 </div>
 </div>
+</section>
+<section id="missing-sbp-measurements" class="level2">
+<h2 class="anchored" data-anchor-id="missing-sbp-measurements">Missing SBP Measurements</h2>
+<p>Missing SBP measurements were summarized by visit and sex to examine missingness throughout the repeated measures. Only 9 Measures total were missing and no single group had a disproportionate amount of missing values.</p>
 <div class="cell">
 <div class="cell-output-display">
 <table class="table table-sm table-striped small">
@@ -447,6 +543,14 @@ Female   Male
 </table>
 </div>
 </div>
+</section>
+</section>
+<section id="initial-linear-regression-models" class="level1">
+<h1>4. Initial Linear Regression Models</h1>
+<p>The baseline modeling approach examines the relationship between SBP, time, and sex using an OLS regression. These models address whether SBP changes over time and whether average SBP differs by sex, and whether the time trend is different between female and male subjects.</p>
+<section id="initial-linear-model-lm1" class="level2">
+<h2 class="anchored" data-anchor-id="initial-linear-model-lm1">Initial Linear Model (lm1)</h2>
+<p>The first model includes time, sex, and their interaction. The interaction evaluates whetherr the association between time and SBP differs by sex.</p>
 <div class="cell">
 <div class="cell-output-display">
 <table class="table table-sm table-striped small">
@@ -637,6 +741,10 @@ Female   Male
 </table>
 </div>
 </div>
+</section>
+<section id="initial-model-diagnostics" class="level2">
+<h2 class="anchored" data-anchor-id="initial-model-diagnostics">Initial Model Diagnostics</h2>
+<p>Residual versus fitted plots and normal Q-Q plots were examined to evaluate assumptions of the initial linear regression model. Residuals were evenly spread throughout their vertical groupings due to the structuring of thee data. QQ plot shows slight variation in upper tail but no strong normality assumption violations.</p>
 <div class="cell">
 <div class="cell-output-display">
 <div>
@@ -653,6 +761,10 @@ Female   Male
 </div>
 </div>
 </div>
+</section>
+<section id="adjust-linear-model-lm2" class="level2">
+<h2 class="anchored" data-anchor-id="adjust-linear-model-lm2">Adjust Linear Model (lm2)</h2>
+<p>A second linear regression model was fitted by including hypertension, age, and BMI in addition to the variables in the initial model. This model examines the relationship the same as the initial but while accounting for the additional covariates.</p>
 <div class="cell">
 <div class="cell-output-display">
 <table class="table table-sm table-striped small">
@@ -720,6 +832,10 @@ Female   Male
 </table>
 </div>
 </div>
+</section>
+<section id="comparison-of-initial-and-adjusted-models" class="level2">
+<h2 class="anchored" data-anchor-id="comparison-of-initial-and-adjusted-models">Comparison of Initial and Adjusted Models</h2>
+<p>The initial and adjusted models were compared using a nested model F test to determine whether including the additional covariates improved fit.</p>
 <div class="cell">
 <div class="cell-output-display">
 <table class="table table-sm table-striped small">
@@ -771,6 +887,19 @@ Female   Male
 </table>
 </div>
 </div>
+<ul>
+<li><span class="math inline">\(H_0:\)</span> Additional terms do not improve model performance.</li>
+<li><span class="math inline">\(H_1:\)</span> Additional terms in lm2 significantly improve the model.
+<ul>
+<li><span class="math inline">\(F = 485.09\)</span></li>
+<li><span class="math inline">\(p \approx 0\)</span></li>
+</ul></li>
+</ul>
+<p>There is sufficient evidence to reject the null hypothesis. This suggest the additional parameters improve the model significantly. RSS also indicates lm2 explains more variation in the response.</p>
+</section>
+<section id="adjusted-model-diagnostics" class="level2">
+<h2 class="anchored" data-anchor-id="adjusted-model-diagnostics">Adjusted Model Diagnostics</h2>
+<p>Residual plots and normal Q-Q plots were examined to assess adjusted model adequacy.</p>
 <div class="cell">
 <div class="cell-output-display">
 <div>
@@ -794,12 +923,17 @@ Female   Male
 </div>
 </div>
 </div>
-<section id="linear-model-with-heterogenous-variance" class="level4">
-<h4 class="anchored" data-anchor-id="linear-model-with-heterogenous-variance">Linear Model with Heterogenous Variance</h4>
-<p>Estimates and confidence intervals for timepoint-specific variance for model M9.1</p>
-<ol type="a">
-<li>Selected results for the model with timepoint-specific variances</li>
-</ol>
+<p>Residuals no longer show vertical groupings but still have a slight bimodal distribution. Q-Q plot retains some skew in the upper tail but less than the initial model and does not violate normality assumptions.</p>
+</section>
+</section>
+<section id="modeling-heterogeneous-variance" class="level1">
+<h1>5. Modeling Heterogeneous Variance</h1>
+<p>The initial linear regression models assume constant residual variance, however repeated measurements may exhibit different levels of variability across visits or between sexes. This section will evaluate alternative variance structures to determine whether allowing heterogeneous variance improves model fit.</p>
+<section id="timepoint-specific-variaance-model-m9.1" class="level2">
+<h2 class="anchored" data-anchor-id="timepoint-specific-variaance-model-m9.1">Timepoint Specific Variaance Model (M9.1)</h2>
+<p>Model M9.1 uses the same general form as our simpler lm1 model,</p>
+<p><span class="math display">\[SBP \sim Visit_{[factor]} + Sex_{[factor]} + Visit_{[factor]}:Sex_{[factor]}\]</span></p>
+<p>but adjusts variance to assess for a timepoint specific variance model.</p>
 <div class="cell">
 <div class="cell-output cell-output-stdout">
 <pre><code>Generalized least squares fit by REML
@@ -857,9 +991,11 @@ Degrees of freedom: 7873 total; 7867 residual</code></pre>
 15.13105 15.54454 15.96933 </code></pre>
 </div>
 </div>
-<ol start="2" type="a">
-<li>REML-based LR test of homoskedacity.</li>
-</ol>
+<p>Results from model M9.1 indicate the residual variance differs across the three timepoints with greater variability in the later timepoints. The estimated standrad deviation at timepoint 2 is 1.153 times that of timepoint 1, while timepoint 3’s standard deviation is 1.193 times that of timepoint 1. Neither confidence intervals for timepoitns 2 and 3 include 1, providing evidence that the variability at those timepoints are greater than that of timepoint 1. the residual standard error is estimated to be 15.545 witha 95% CI of (15.131, 15.969).</p>
+</section>
+<section id="homogeneous-versus-heterogeneous-variance" class="level2">
+<h2 class="anchored" data-anchor-id="homogeneous-versus-heterogeneous-variance">Homogeneous versus Heterogeneous Variance</h2>
+<p>The model with timepoint specific variances was compared with a model assuming homogeneous variance using a likelihood ratio test.</p>
 <div class="cell">
 <div class="cell-output cell-output-stdout">
 <pre><code>Approximate 95% confidence intervals
@@ -935,12 +1071,23 @@ visit.f3:sex.fMale  -2.8284078  -0.8831741   1.062060
 </table>
 </div>
 </div>
-<ol type="a">
-<li>Models with various variance functions</li>
-</ol>
-<ol start="2" type="a">
-<li>Test of the variance structure: equal power of time for the two sexes</li>
-</ol>
+<p>The REML based likelihood ratio test was used to compare model M6.1, which assumes constant resiudal variance across timepoints with model M9.1 which allows residual variances to differ (homeskedacity versus heterskedacity). Model M6.1 had an AIC of 67307.88 and a LL of -33646.94 whereas M9.1 had an AIC of 67222.57 and LL of -33602.28.</p>
+<p><span class="math display">\[LR = 2(-33602.28 - (-33646.94)) = 89.32\]</span></p>
+<p>With 2 degrees of freedom the test indicates a statistically significant improvement in model fit and therefore the assumption of equal residual variances across timepoints is rejected. Model M9.1 provides a better fit to the data therefore supporting the use of timepoint specific residual variances rather than assuming homoskedacity.</p>
+</section>
+<section id="alternative-variance-functions" class="level2">
+<h2 class="anchored" data-anchor-id="alternative-variance-functions">Alternative Variance Functions</h2>
+<p>Several alternative variance structures were investigated including power of time adn power of mean variance functions. Additional models allowed the variance function to differ between sexes.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>fm9<span class="fl">.2</span> <span class="ot">&lt;-</span> <span class="fu">update</span>(fm9<span class="fl">.1</span>, <span class="at">weights =</span> <span class="fu">varPower</span>(<span class="at">form =</span> <span class="sc">~</span>visit)) <span class="co">#delta group</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>fm9<span class="fl">.3</span> <span class="ot">&lt;-</span> <span class="fu">update</span>(fm9<span class="fl">.1</span>, <span class="at">weights =</span> <span class="fu">varPower</span>(<span class="at">form =</span> <span class="sc">~</span>visit<span class="sc">|</span>sex.f)) <span class="co">#strata = treat.f -&gt; sex.f</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>fm9<span class="fl">.4</span> <span class="ot">&lt;-</span> <span class="fu">update</span>(fm9<span class="fl">.1</span>, <span class="at">weights =</span> <span class="fu">varPower</span>()) <span class="co">#delta mu group</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>fm9<span class="fl">.5</span> <span class="ot">&lt;-</span> <span class="fu">update</span>(fm9<span class="fl">.1</span>, <span class="at">weights =</span> <span class="fu">varPower</span>(<span class="at">fixed =</span> <span class="dv">1</span>)) <span class="co">#mu group</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</section>
+<section id="comparison-of-alternative-variance-structures" class="level2">
+<h2 class="anchored" data-anchor-id="comparison-of-alternative-variance-structures">Comparison of Alternative Variance Structures</h2>
+<p>The variance functions allowing a common power of time and sex specific powers of time were compare using a LR test.</p>
 <div class="cell">
 <div class="cell-output-display">
 <table class="table table-sm table-striped small">
@@ -1000,9 +1147,9 @@ visit.f3:sex.fMale  -2.8284078  -0.8831741   1.062060
 </table>
 </div>
 </div>
-<ol start="3" type="a">
-<li>Test of the variance structure: power of the mean value equal to one</li>
-</ol>
+<p>Model M9.2 assumes common power variance function for both sexes where model M9.3 allows the power variance structure to differ by sex. Results show a signifcant improvement in model fit where the variance structure is allwoed to differ between sexes (LR = 45.998, df = 1, p &lt; .001). M9.3 has a lower AIC than M9.2 (67179.87 and 67223.87 respectively), indicating better fit. this suggest the pattern of residual variability over time differs between the two sexes.</p>
+<section id="power-of-the-mean" class="level3">
+<h3 class="anchored" data-anchor-id="power-of-the-mean">Power of the Mean</h3>
 <div class="cell">
 <div class="cell-output-display">
 <table class="table table-sm table-striped small">
@@ -1062,9 +1209,10 @@ visit.f3:sex.fMale  -2.8284078  -0.8831741   1.062060
 </table>
 </div>
 </div>
-<ol start="4" type="a">
-<li>AIC for models M9.1-M9.5</li>
-</ol>
+<p>M9.5 fixes the power parameter at 1 where M9.4 estimates the power parameter freely from the data. Results indicate significant difference between the models (LR = 8.355, df = 1, p = .0038). M9.4 has a lower AIC (67296.12) compared with M9.5 (67302.47) suggesting a better model fit when the power parameter is estimated rather than fixed at 1. Rejecting the hypothesis that power parameter equals 1, this suggest that the residual variance is not changing proportionally to the mean squared measure and that estimating the power paramter freely provides a significantly better representation of the variance structure.</p>
+</section>
+<section id="aic-comparison-of-variance-models" class="level3">
+<h3 class="anchored" data-anchor-id="aic-comparison-of-variance-models">AIC Comparison of Variance Models</h3>
 <div class="cell">
 <div class="cell-output-display">
 <table class="table table-sm table-striped small">
@@ -1106,7 +1254,11 @@ visit.f3:sex.fMale  -2.8284078  -0.8831741   1.062060
 </table>
 </div>
 </div>
-<p>M9.3 has the best fit as it has the lowest AIC.</p>
+<p>Model M9.3 had the lowest AUC among the five candidate variance structures and was selected for the subsequent correlation modeling.</p>
+</section>
+</section>
+<section id="residual-diagnostics-for-m9.3" class="level2">
+<h2 class="anchored" data-anchor-id="residual-diagnostics-for-m9.3">Residual Diagnostics for M9.3</h2>
 <div class="cell">
 <div class="cell-output-display">
 <div>
@@ -1130,7 +1282,6 @@ visit.f3:sex.fMale  -2.8284078  -0.8831741   1.062060
 </div>
 </div>
 </div>
-</section>
 <section id="r12.1-longway_model-trial-empirical-semivariograms-for-pearson-residuals-for-model-m9.3." class="level4">
 <h4 class="anchored" data-anchor-id="r12.1-longway_model-trial-empirical-semivariograms-for-pearson-residuals-for-model-m9.3.">R12.1 longway_model Trial: Empirical semivariograms for Pearson residuals for model M9.3.</h4>
 <p><strong>a) per time difference</strong></p>
@@ -1166,6 +1317,7 @@ Female 0.17042908 0.20497731 0.2395255
 15.28686 15.69115 16.10612 </code></pre>
 </div>
 </div>
+</section>
 </section>
 </section>
 <section id="r12.3-estimated-variance-covariance-structure-of-the-fitted-model-m12.1" class="level1">
