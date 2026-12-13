@@ -213,7 +213,60 @@ window.Quarto = {
   </ul></li>
   <li><a href="#residual-diagnostics-for-m9.3" id="toc-residual-diagnostics-for-m9.3" class="nav-link" data-scroll-target="#residual-diagnostics-for-m9.3">Residual Diagnostics for M9.3</a></li>
   </ul></li>
-  <li><a href="#r12.3-estimated-variance-covariance-structure-of-the-fitted-model-m12.1" id="toc-r12.3-estimated-variance-covariance-structure-of-the-fitted-model-m12.1" class="nav-link" data-scroll-target="#r12.3-estimated-variance-covariance-structure-of-the-fitted-model-m12.1">R12.3: Estimated variance-covariance structure of the fitted model M12.1</a></li>
+  <li><a href="#modeling-within-subject-correlation" id="toc-modeling-within-subject-correlation" class="nav-link" data-scroll-target="#modeling-within-subject-correlation">6. Modeling Within Subject Correlation</a>
+  <ul class="collapse">
+  <li><a href="#empirical-semivariograms" id="toc-empirical-semivariograms" class="nav-link" data-scroll-target="#empirical-semivariograms">Empirical Semivariograms</a></li>
+  <li><a href="#compound-symmetry-correlation-model-m12.1" id="toc-compound-symmetry-correlation-model-m12.1" class="nav-link" data-scroll-target="#compound-symmetry-correlation-model-m12.1">Compound Symmetry Correlation Model (M12.1)</a>
+  <ul class="collapse">
+  <li><a href="#model-fitting" id="toc-model-fitting" class="nav-link" data-scroll-target="#model-fitting">Model Fitting</a></li>
+  <li><a href="#confidence-intervals-for-correlation-parameters" id="toc-confidence-intervals-for-correlation-parameters" class="nav-link" data-scroll-target="#confidence-intervals-for-correlation-parameters">Confidence Intervals for Correlation Parameters</a></li>
+  <li><a href="#estimated-marginal-variance-covariance-structure" id="toc-estimated-marginal-variance-covariance-structure" class="nav-link" data-scroll-target="#estimated-marginal-variance-covariance-structure">Estimated Marginal Variance-Covariance Structure</a></li>
+  <li><a href="#independence-versus-compound-symmetry" id="toc-independence-versus-compound-symmetry" class="nav-link" data-scroll-target="#independence-versus-compound-symmetry">Independence Versus Compound Symmetry</a></li>
+  </ul></li>
+  <li><a href="#ar1-correlation-model-m12.2" id="toc-ar1-correlation-model-m12.2" class="nav-link" data-scroll-target="#ar1-correlation-model-m12.2">AR(1) Correlation Model (M12.2)</a>
+  <ul class="collapse">
+  <li><a href="#model-fitting-1" id="toc-model-fitting-1" class="nav-link" data-scroll-target="#model-fitting-1">Model Fitting</a></li>
+  <li><a href="#confidence-intervals-for-correlation-parameters-1" id="toc-confidence-intervals-for-correlation-parameters-1" class="nav-link" data-scroll-target="#confidence-intervals-for-correlation-parameters-1">Confidence Intervals for Correlation Parameters</a></li>
+  <li><a href="#estimated-marginal-variance-covariance-structure-1" id="toc-estimated-marginal-variance-covariance-structure-1" class="nav-link" data-scroll-target="#estimated-marginal-variance-covariance-structure-1">Estimated Marginal Variance-Covariance Structure</a></li>
+  <li><a href="#compound-symmetry-versus-autoregressive-correlation-nonnested-models" id="toc-compound-symmetry-versus-autoregressive-correlation-nonnested-models" class="nav-link" data-scroll-target="#compound-symmetry-versus-autoregressive-correlation-nonnested-models">Compound-Symmetry versus Autoregressive correlation (nonnested models)</a></li>
+  </ul></li>
+  <li><a href="#general-correlation-model-m12.3" id="toc-general-correlation-model-m12.3" class="nav-link" data-scroll-target="#general-correlation-model-m12.3">General Correlation Model (M12.3)</a>
+  <ul class="collapse">
+  <li><a href="#model-fitting-and-aic" id="toc-model-fitting-and-aic" class="nav-link" data-scroll-target="#model-fitting-and-aic">Model Fitting and AIC</a></li>
+  <li><a href="#confidence-intervals-for-correlation-parameters-2" id="toc-confidence-intervals-for-correlation-parameters-2" class="nav-link" data-scroll-target="#confidence-intervals-for-correlation-parameters-2">Confidence Intervals for Correlation Parameters</a></li>
+  <li><a href="#estimated-marginal-variance-covariance-structure-2" id="toc-estimated-marginal-variance-covariance-structure-2" class="nav-link" data-scroll-target="#estimated-marginal-variance-covariance-structure-2">Estimated Marginal Variance-Covariance Structure</a></li>
+  </ul></li>
+  <li><a href="#comparison-of-correlation-structures" id="toc-comparison-of-correlation-structures" class="nav-link" data-scroll-target="#comparison-of-correlation-structures">Comparison of Correlation Structures</a>
+  <ul class="collapse">
+  <li><a href="#ar1-versus-general-correlation-structure" id="toc-ar1-versus-general-correlation-structure" class="nav-link" data-scroll-target="#ar1-versus-general-correlation-structure">AR(1) versus General Correlation Structure</a></li>
+  <li><a href="#power-of-time-versus-timpoint-specific-variance" id="toc-power-of-time-versus-timpoint-specific-variance" class="nav-link" data-scroll-target="#power-of-time-versus-timpoint-specific-variance">Power of Time versus Timpoint Specific Variance</a></li>
+  </ul></li>
+  </ul></li>
+  <li><a href="#model-diagnostics-and-fixed-effects" id="toc-model-diagnostics-and-fixed-effects" class="nav-link" data-scroll-target="#model-diagnostics-and-fixed-effects">7. Model Diagnostics and Fixed Effects</a>
+  <ul class="collapse">
+  <li><a href="#residual-diagnostics" id="toc-residual-diagnostics" class="nav-link" data-scroll-target="#residual-diagnostics">Residual Diagnostics</a>
+  <ul class="collapse">
+  <li><a href="#raw-residuals" id="toc-raw-residuals" class="nav-link" data-scroll-target="#raw-residuals">Raw Residuals</a></li>
+  <li><a href="#pearson-residuals" id="toc-pearson-residuals" class="nav-link" data-scroll-target="#pearson-residuals">Pearson Residuals</a></li>
+  <li><a href="#normalized-residuals" id="toc-normalized-residuals" class="nav-link" data-scroll-target="#normalized-residuals">Normalized Residuals</a></li>
+  </ul></li>
+  <li><a href="#sequential-f-tests-for-fixed-effects" id="toc-sequential-f-tests-for-fixed-effects" class="nav-link" data-scroll-target="#sequential-f-tests-for-fixed-effects">Sequential F-Tests for Fixed Effects</a></li>
+  <li><a href="#comparison-of-fixed-effect-structures" id="toc-comparison-of-fixed-effect-structures" class="nav-link" data-scroll-target="#comparison-of-fixed-effect-structures">Comparison of Fixed-Effect Structures</a>
+  <ul class="collapse">
+  <li><a href="#model-specifications" id="toc-model-specifications" class="nav-link" data-scroll-target="#model-specifications">Model Specifications</a></li>
+  <li><a href="#likelihood-ratio-test-for-the-time-by-sex-interaction" id="toc-likelihood-ratio-test-for-the-time-by-sex-interaction" class="nav-link" data-scroll-target="#likelihood-ratio-test-for-the-time-by-sex-interaction">Likelihood Ratio Test for the Time by Sex interaction</a></li>
+  <li><a href="#sequential-f-tests-for-the-simplified-mean-model" id="toc-sequential-f-tests-for-the-simplified-mean-model" class="nav-link" data-scroll-target="#sequential-f-tests-for-the-simplified-mean-model">Sequential F-Tests for the Simplified Mean Model</a></li>
+  </ul></li>
+  <li><a href="#model-variance-covariance-structure" id="toc-model-variance-covariance-structure" class="nav-link" data-scroll-target="#model-variance-covariance-structure">Model Variance-Covariance Structure</a></li>
+  </ul></li>
+  <li><a href="#final-model-and-results" id="toc-final-model-and-results" class="nav-link" data-scroll-target="#final-model-and-results">8. Final Model and Results</a>
+  <ul class="collapse">
+  <li><a href="#model-selection-summary" id="toc-model-selection-summary" class="nav-link" data-scroll-target="#model-selection-summary">Model Selection Summary</a></li>
+  <li><a href="#interpretation-of-fixed-effects" id="toc-interpretation-of-fixed-effects" class="nav-link" data-scroll-target="#interpretation-of-fixed-effects">Interpretation of Fixed Effects</a></li>
+  <li><a href="#interpretation-of-variance-covariance-structure" id="toc-interpretation-of-variance-covariance-structure" class="nav-link" data-scroll-target="#interpretation-of-variance-covariance-structure">Interpretation of Variance-Covariance Structure</a></li>
+  <li><a href="#overall-findings" id="toc-overall-findings" class="nav-link" data-scroll-target="#overall-findings">Overall Findings</a></li>
+  </ul></li>
+  <li><a href="#conclusion" id="toc-conclusion" class="nav-link" data-scroll-target="#conclusion">9. Conclusion</a></li>
   </ul>
 </nav>
     </div>
@@ -304,7 +357,7 @@ Female   Male
 </section>
 <section id="descriptive-statistics-of-sbp" class="level2">
 <h2 class="anchored" data-anchor-id="descriptive-statistics-of-sbp">Descriptive Statistics of SBP</h2>
-<p>Descriptive staistics including sample size, mean, standard deviation, and median SBP were calculated by sex and time since the first visit.</p>
+<p>Descriptive statistics including sample size, mean, standard deviation, and median SBP were calculated by sex and time since the first visit.</p>
 <div class="cell">
 <div class="cell-output-display">
 <table class="table table-sm table-striped small">
@@ -871,13 +924,6 @@ Female   Male
 </figure>
 </div>
 </div>
-<div class="cell-output-display">
-<div>
-<figure class="figure">
-<p><img src="project1_files/figure-html/lm2resid-3.png" class="img-fluid figure-img" width="672"></p>
-</figure>
-</div>
-</div>
 </div>
 <p>Residuals no longer show vertical groupings but still have a slight bimodal distribution. Q-Q plot retains some skew in the upper tail but less than the initial model and does not violate normality assumptions.</p>
 </section>
@@ -1165,7 +1211,7 @@ visit.f3:sex.fMale  -2.8284078  -0.8831741   1.062060
 </table>
 </div>
 </div>
-<p>M9.5 fixes the power parameter at 1 where M9.4 estimates the power parameter freely from the data. Results indicate significant difference between the models (LR = 8.355, df = 1, p = .0038). M9.4 has a lower AIC (67296.12) compared with M9.5 (67302.47) suggesting a better model fit when the power parameter is estimated rather than fixed at 1. Rejecting the hypothesis that power parameter equals 1, this suggest that the residual variance is not changing proportionally to the mean squared measure and that estimating the power paramter freely provides a significantly better representation of the variance structure.</p>
+<p>M9.5 fixes the power parameter at 1 where M9.4 estimates the power parameter freely from the data. Results indicate significant difference between the models (LR = 8.355, df = 1, p = .0038). M9.4 has a lower AIC (67296.12) compared with M9.5 (67302.47) suggesting a better model fit when the power parameter is estimated rather than fixed at 1. Rejecting the hypothesis that power parameter equals 1, this suggest that the residual variance is not changing proportionally to the mean squared measure and that estimating the power parameter freely provides a significantly better representation of the variance structure.</p>
 </section>
 <section id="aic-comparison-of-variance-models" class="level3">
 <h3 class="anchored" data-anchor-id="aic-comparison-of-variance-models">AIC Comparison of Variance Models</h3>
@@ -1215,6 +1261,7 @@ visit.f3:sex.fMale  -2.8284078  -0.8831741   1.062060
 </section>
 <section id="residual-diagnostics-for-m9.3" class="level2">
 <h2 class="anchored" data-anchor-id="residual-diagnostics-for-m9.3">Residual Diagnostics for M9.3</h2>
+<p>Residual plots are examined tto assess adequeacy of the variance structure and identify potential residual patterns.</p>
 <div class="cell">
 <div class="cell-output-display">
 <div>
@@ -1238,9 +1285,14 @@ visit.f3:sex.fMale  -2.8284078  -0.8831741   1.062060
 </div>
 </div>
 </div>
-<section id="r12.1-longway_model-trial-empirical-semivariograms-for-pearson-residuals-for-model-m9.3." class="level4">
-<h4 class="anchored" data-anchor-id="r12.1-longway_model-trial-empirical-semivariograms-for-pearson-residuals-for-model-m9.3.">R12.1 longway_model Trial: Empirical semivariograms for Pearson residuals for model M9.3.</h4>
-<p><strong>a) per time difference</strong></p>
+</section>
+</section>
+<section id="modeling-within-subject-correlation" class="level1">
+<h1>6. Modeling Within Subject Correlation</h1>
+<p>After selecting the variance structure we then investigate the correlation between repeated SBP measurements from the same individual.</p>
+<section id="empirical-semivariograms" class="level2">
+<h2 class="anchored" data-anchor-id="empirical-semivariograms">Empirical Semivariograms</h2>
+<p>Empirical semivariograms were examined using Pearson residuals from model M9.3 to investigate presence of within subject correlation across measurement occasions.</p>
 <div class="cell">
 <div class="cell-output-display">
 <div>
@@ -1251,10 +1303,17 @@ visit.f3:sex.fMale  -2.8284078  -0.8831741   1.062060
 </div>
 </div>
 </section>
-<section id="r12.2-model-m12.1-with-a-compound-symmetry-correlation-structure" class="level4">
-<h4 class="anchored" data-anchor-id="r12.2-model-m12.1-with-a-compound-symmetry-correlation-structure">R12.2: Model M12.1 with a compound symmetry correlation structure</h4>
-<p><strong>a) fitting model M12.1</strong></p>
-<p><strong>b) 95%ci for the variance covariance parameter</strong></p>
+<section id="compound-symmetry-correlation-model-m12.1" class="level2">
+<h2 class="anchored" data-anchor-id="compound-symmetry-correlation-model-m12.1">Compound Symmetry Correlation Model (M12.1)</h2>
+<p>A compound symmetry correlation structure is incorporated into the ordinary least squares model to account for correlation between repeated measures within subjects.</p>
+<section id="model-fitting" class="level3">
+<h3 class="anchored" data-anchor-id="model-fitting">Model Fitting</h3>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>fm12<span class="fl">.1</span> <span class="ot">&lt;-</span> <span class="fu">update</span>(fm9<span class="fl">.3</span>, <span class="at">correlation =</span> <span class="fu">corCompSymm</span>(<span class="at">form =</span> <span class="sc">~</span><span class="dv">1</span> <span class="sc">|</span> subjid), <span class="at">method =</span> <span class="st">"REML"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</section>
+<section id="confidence-intervals-for-correlation-parameters" class="level3">
+<h3 class="anchored" data-anchor-id="confidence-intervals-for-correlation-parameters">Confidence Intervals for Correlation Parameters</h3>
 <div class="cell">
 <div class="cell-output cell-output-stdout">
 <pre><code>Approximate 95% confidence intervals
@@ -1273,30 +1332,83 @@ Female 0.17042908 0.20497731 0.2395255
 15.28686 15.69115 16.10612 </code></pre>
 </div>
 </div>
+<p>Estimated correlation parameter <span class="math inline">\(\rho = 0.450\)</span> with a 95% CI of (0.427, 0.474) indicating positive correlation between repeated measures over time. The variance-covariance estimates differ by sex, where males the estimated parameter is 0.082 with a 95% CI of (0.042, 0.122) and females the estimated parameter is 0.205 with a 95% CI of (0.170, 0.240). This shows a higher variance function parameter for females compared to males suggesting the residual variability will change more strongly with the mean for females. The residual standard error is estimated at 15.691 with a 95% CI of (15.287, 16.106). There is evidence to suggest a positive within subject correlation ad correlation structures specific to sex with a larger parameter for females than males.</p>
 </section>
-</section>
-</section>
-<section id="r12.3-estimated-variance-covariance-structure-of-the-fitted-model-m12.1" class="level1">
-<h1>R12.3: Estimated variance-covariance structure of the fitted model M12.1</h1>
-<p><strong>a) Marginal var-cov structure</strong></p>
+<section id="estimated-marginal-variance-covariance-structure" class="level3">
+<h3 class="anchored" data-anchor-id="estimated-marginal-variance-covariance-structure">Estimated Marginal Variance-Covariance Structure</h3>
 <div class="cell">
-<div class="cell-output cell-output-stdout">
-<pre><code>Marginal variance covariance matrix
-        Visit 1 Visit 2 Visit 3
-Visit 1  246.21  127.82  138.90
-Visit 2  127.82  327.13  160.10
-Visit 3  138.90  160.10  386.28
-  Standard Deviations: 15.691 18.087 19.654 </code></pre>
+<div class="cell-output-display">
+<table class="table table-sm table-striped small">
+<caption>Marginal Variance-Covariance Matrix</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: right;">Visit 1</th>
+<th style="text-align: right;">Visit 2</th>
+<th style="text-align: right;">Visit 3</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Visit 1</td>
+<td style="text-align: right;">246.21</td>
+<td style="text-align: right;">127.82</td>
+<td style="text-align: right;">138.90</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Visit 2</td>
+<td style="text-align: right;">127.82</td>
+<td style="text-align: right;">327.13</td>
+<td style="text-align: right;">160.10</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Visit 3</td>
+<td style="text-align: right;">138.90</td>
+<td style="text-align: right;">160.10</td>
+<td style="text-align: right;">386.28</td>
+</tr>
+</tbody>
+</table>
 </div>
-<div class="cell-output cell-output-stdout">
-<pre><code>Marginal correlation matrix
-        Visit 1 Visit 2 Visit 3
-Visit 1 1.00000 0.45039 0.45039
-Visit 2 0.45039 1.00000 0.45039
-Visit 3 0.45039 0.45039 1.00000</code></pre>
+<div class="cell-output-display">
+<table class="table table-sm table-striped small">
+<caption>Marginal Correlation Matrix</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: right;">Visit 1</th>
+<th style="text-align: right;">Visit 2</th>
+<th style="text-align: right;">Visit 3</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Visit 1</td>
+<td style="text-align: right;">1.00</td>
+<td style="text-align: right;">0.45</td>
+<td style="text-align: right;">0.45</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Visit 2</td>
+<td style="text-align: right;">0.45</td>
+<td style="text-align: right;">1.00</td>
+<td style="text-align: right;">0.45</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Visit 3</td>
+<td style="text-align: right;">0.45</td>
+<td style="text-align: right;">0.45</td>
+<td style="text-align: right;">1.00</td>
+</tr>
+</tbody>
+</table>
 </div>
 </div>
-<p><strong>b) Test of independence vs compound symmetry correlation structure</strong></p>
+<p>The marginal variance-covariance matrix indicates that the variance increases across the three timepoints. Estimated variances are 246.21, 327.13, and 386.28 at Visits 1, 2, and 3 respectively with corresponding standard deviations of 15.691, 18.087, 19.654. There is a positive correlation of 0.45 between all pairs. This indicates a moderate positive association between repeated measures meaning individuals with higher measures at one timepoint tend to have higher measures at the other timepoints as well.</p>
+</section>
+<section id="independence-versus-compound-symmetry" class="level3">
+<h3 class="anchored" data-anchor-id="independence-versus-compound-symmetry">Independence Versus Compound Symmetry</h3>
+<p>The model assuming independence is compared with the compound symmetry model to evaluate whether accounting for the within subject correlation improved the model fit.</p>
 <div class="cell">
 <div class="cell-output cell-output-stdout">
 <pre><code>          Model df      AIC      BIC    logLik   Test  L.Ratio p-value
@@ -1304,10 +1416,18 @@ fm12.1ind     1  9 67179.87 67242.61 -33580.94
 fm12.1        2 10 65754.65 65824.35 -32867.32 1 vs 2 1427.223  &lt;.0001</code></pre>
 </div>
 </div>
-<section id="r12.4-model-m12.2-with-an-ar1-correlation-structure" class="level4">
-<h4 class="anchored" data-anchor-id="r12.4-model-m12.2-with-an-ar1-correlation-structure">R12.4 Model M12.2 with an AR(1) correlation structure</h4>
-<p><strong>a) Fitting model M12.2</strong></p>
-<p><strong>b) 95% CI</strong></p>
+</section>
+</section>
+<section id="ar1-correlation-model-m12.2" class="level2">
+<h2 class="anchored" data-anchor-id="ar1-correlation-model-m12.2">AR(1) Correlation Model (M12.2)</h2>
+<section id="model-fitting-1" class="level3">
+<h3 class="anchored" data-anchor-id="model-fitting-1">Model Fitting</h3>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>fm12<span class="fl">.2</span> <span class="ot">&lt;-</span> <span class="fu">update</span>(fm12<span class="fl">.1</span>, <span class="at">correlation =</span> <span class="fu">corAR1</span>(<span class="at">form =</span> <span class="sc">~</span>visit<span class="sc">|</span>subjid), <span class="at">data =</span> longway_model)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</section>
+<section id="confidence-intervals-for-correlation-parameters-1" class="level3">
+<h3 class="anchored" data-anchor-id="confidence-intervals-for-correlation-parameters-1">Confidence Intervals for Correlation Parameters</h3>
 <div class="cell">
 <div class="cell-output cell-output-stdout">
 <pre><code>Approximate 95% confidence intervals
@@ -1326,48 +1446,153 @@ Female 0.16835153 0.20461969 0.2408878
 15.26069 15.66824 16.08666 </code></pre>
 </div>
 </div>
+<p>Estimated AR(1) correlation parameter <span class="math inline">\(\phi_1 = 0.465\)</span> with 95% CI of (0.443, 0.487). This indicates positive correlation between measurements taken at consecutive timepoints suggested observations closer in time are positively associated. Variance function estimates differ between females and males. For males the estimated parameter is 0.083 with a 95% CI of (0.04, 0.125) and for females the estimates parameter is 0.205 with a 95% CI of (0.168, 0.241). This suggest there is a larger estimated power parameter for females than males again. Residual standard error is estimated at 15.668 with a 95% CI of (15.261, 16.087). There is an overall suggestion that a positive AR(1) correlation between consecutive measurements and variance structures specific to sex with a stronger relationship between the fitted mean and residual variability among females than males.</p>
 </section>
-<section id="r12.5-estimated-variance-covariance-structure-of-the-fitted-model-m12.2-with-an-ar1-correlation-structure" class="level4">
-<h4 class="anchored" data-anchor-id="r12.5-estimated-variance-covariance-structure-of-the-fitted-model-m12.2-with-an-ar1-correlation-structure">R12.5 Estimated variance-covariance structure of the fitted model M12.2 with an AR(1) correlation structure</h4>
-<p><strong>a) The marginal variance-covariance structure</strong></p>
+<section id="estimated-marginal-variance-covariance-structure-1" class="level3">
+<h3 class="anchored" data-anchor-id="estimated-marginal-variance-covariance-structure-1">Estimated Marginal Variance-Covariance Structure</h3>
 <div class="cell">
-<div class="cell-output cell-output-stdout">
-<pre><code>Marginal variance covariance matrix
-        Visit 1 Visit 2 Visit 3
-Visit 1 245.490  131.55  66.467
-Visit 2 131.550  326.01 164.720
-Visit 3  66.467  164.72 384.850
-  Standard Deviations: 15.668 18.056 19.618 </code></pre>
+<div class="cell-output-display">
+<table class="table table-sm table-striped small">
+<caption>Marginal Variance-Covariance Matrix</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: right;">Visit 1</th>
+<th style="text-align: right;">Visit 2</th>
+<th style="text-align: right;">Visit 3</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Visit 1</td>
+<td style="text-align: right;">245.49</td>
+<td style="text-align: right;">131.55</td>
+<td style="text-align: right;">66.47</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Visit 2</td>
+<td style="text-align: right;">131.55</td>
+<td style="text-align: right;">326.01</td>
+<td style="text-align: right;">164.72</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Visit 3</td>
+<td style="text-align: right;">66.47</td>
+<td style="text-align: right;">164.72</td>
+<td style="text-align: right;">384.85</td>
+</tr>
+</tbody>
+</table>
 </div>
-<div class="cell-output cell-output-stdout">
-<pre><code>Marginal correlation matrix
-        Visit 1 Visit 2 Visit 3
-Visit 1    1.00    0.47    0.22
-Visit 2    0.47    1.00    0.47
-Visit 3    0.22    0.47    1.00</code></pre>
+<div class="cell-output-display">
+<table class="table table-sm table-striped small">
+<caption>Marginal Correlation Matrix</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: right;">Visit 1</th>
+<th style="text-align: right;">Visit 2</th>
+<th style="text-align: right;">Visit 3</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Visit 1</td>
+<td style="text-align: right;">1.000</td>
+<td style="text-align: right;">0.465</td>
+<td style="text-align: right;">0.216</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Visit 2</td>
+<td style="text-align: right;">0.465</td>
+<td style="text-align: right;">1.000</td>
+<td style="text-align: right;">0.465</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Visit 3</td>
+<td style="text-align: right;">0.216</td>
+<td style="text-align: right;">0.465</td>
+<td style="text-align: right;">1.000</td>
+</tr>
+</tbody>
+</table>
 </div>
 </div>
-<p><strong>b) Compound-symmetry vs autoregressive correlation (nonnested models)</strong></p>
-<div class="cell">
-<div class="cell-output cell-output-stdout">
-<pre><code>       df      AIC
-fm12.1 10 65754.65
-fm12.2 10 65911.80</code></pre>
-</div>
-</div>
+<p>Marginal variance-covariance matrix shows variability in measures increases across the three visits. All covariances are positive again indicating individuals with higher measures at one visit will have higher measures at the other visits. Matrix again shows measurements taken closer together tend to have stronger correlation.</p>
 </section>
-<section id="r12.6-model-m12.3-with-a-general-correlational-structure" class="level4">
-<h4 class="anchored" data-anchor-id="r12.6-model-m12.3-with-a-general-correlational-structure">R12.6 Model M12.3 with a general correlational structure</h4>
-<p><strong>a) Fitting model M12.3</strong></p>
+<section id="compound-symmetry-versus-autoregressive-correlation-nonnested-models" class="level3">
+<h3 class="anchored" data-anchor-id="compound-symmetry-versus-autoregressive-correlation-nonnested-models">Compound-Symmetry versus Autoregressive correlation (nonnested models)</h3>
+<p>Compound symmetry and AR(1) models are compared using AIC to evaluate relative fit.</p>
 <div class="cell">
-<div class="cell-output cell-output-stdout">
-<pre><code>       df      AIC
-fm12.1 10 65754.65
-fm12.2 10 65911.80
-fm12.3 12 65747.22</code></pre>
+<div class="cell-output-display">
+<table class="table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: right;">df</th>
+<th style="text-align: right;">AIC</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">fm12.1</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">65754.65</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">fm12.2</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">65911.80</td>
+</tr>
+</tbody>
+</table>
 </div>
 </div>
-<p><strong>b) 95% CIs for variance-covariance parameters</strong></p>
+<p>AIC values indicate the compound symmetry model M12.1 provides a better fit than the autoregressive model M12.2 with AIC of 65754.65 and 65911.8 respectively. Compound symmetry correlation structure is preferred.</p>
+</section>
+</section>
+<section id="general-correlation-model-m12.3" class="level2">
+<h2 class="anchored" data-anchor-id="general-correlation-model-m12.3">General Correlation Model (M12.3)</h2>
+<p>A general correlation structure is fitted to allow each pair of measure occasions to have a different correlation.</p>
+<section id="model-fitting-and-aic" class="level3">
+<h3 class="anchored" data-anchor-id="model-fitting-and-aic">Model Fitting and AIC</h3>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>fm12<span class="fl">.3</span> <span class="ot">&lt;-</span> <span class="fu">update</span>(fm12<span class="fl">.2</span>, <span class="at">correlation =</span> <span class="fu">corSymm</span>(<span class="at">form =</span> <span class="sc">~</span>visit<span class="sc">|</span>subjid), <span class="at">data =</span> longway_model)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<div class="cell">
+<div class="cell-output-display">
+<table class="table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: right;">df</th>
+<th style="text-align: right;">AIC</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">fm12.1</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">65754.65</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">fm12.2</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">65911.80</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">fm12.3</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">65747.22</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>AIC indicates the general correlation structure provides the best fit with the lowest AIC of 65747.22. The improved fit justifies the use of additional parameters and M12.3 is preferred over the compound symmetry and autoregressive structures.</p>
+</section>
+<section id="confidence-intervals-for-correlation-parameters-2" class="level3">
+<h3 class="anchored" data-anchor-id="confidence-intervals-for-correlation-parameters-2">Confidence Intervals for Correlation Parameters</h3>
 <div class="cell">
 <div class="cell-output cell-output-stdout">
 <pre><code>Approximate 95% confidence intervals
@@ -1388,9 +1613,10 @@ Female 0.17388842 0.20873096 0.2435735
 15.24135 15.64642 16.06226 </code></pre>
 </div>
 </div>
+<p>All three correlations are positive and suggest moderate positive relationships across visits. Variance function shows females have greater variability than males. Results again show positive correlations across visits and greater variability among females than males.</p>
 </section>
-<section id="r12.7-estimated-variance-covariance-structure-of-the-fitted-model-m12.3-with-a-general-variance-covariance-structure" class="level4">
-<h4 class="anchored" data-anchor-id="r12.7-estimated-variance-covariance-structure-of-the-fitted-model-m12.3-with-a-general-variance-covariance-structure">R12.7 Estimated variance-covariance structure of the fitted model M12.3 with a general variance-covariance structure</h4>
+<section id="estimated-marginal-variance-covariance-structure-2" class="level3">
+<h3 class="anchored" data-anchor-id="estimated-marginal-variance-covariance-structure-2">Estimated Marginal Variance-Covariance Structure</h3>
 <div class="cell">
 <div class="cell-output cell-output-stdout">
 <pre><code>Marginal variance covariance matrix
@@ -1408,10 +1634,14 @@ Visit 2 0.45512 1.00000 0.47691
 Visit 3 0.41745 0.47691 1.00000</code></pre>
 </div>
 </div>
+<p>Increased variability across visits. Matrix shows same interpretations as previous matrices. The structure allows correlations to differ across visits while maintaining positice assocaitions between repeated measures.</p>
 </section>
-<section id="r12.8-tests-of-hypotheses-about-the-variance-covariance-parameters-of-model-m12.3" class="level4">
-<h4 class="anchored" data-anchor-id="r12.8-tests-of-hypotheses-about-the-variance-covariance-parameters-of-model-m12.3">R12.8 Tests of hypotheses about the variance-covariance parameters of model M12.3</h4>
-<p><strong>a) Autoregressive of order 1 vs.&nbsp;a general correlation structure</strong></p>
+</section>
+<section id="comparison-of-correlation-structures" class="level2">
+<h2 class="anchored" data-anchor-id="comparison-of-correlation-structures">Comparison of Correlation Structures</h2>
+<section id="ar1-versus-general-correlation-structure" class="level3">
+<h3 class="anchored" data-anchor-id="ar1-versus-general-correlation-structure">AR(1) versus General Correlation Structure</h3>
+<p>LR test is used to compare AR(1) and general correlation structures directly.</p>
 <div class="cell">
 <div class="cell-output cell-output-stdout">
 <pre><code>       Model df      AIC      BIC    logLik   Test  L.Ratio p-value
@@ -1419,7 +1649,10 @@ fm12.2     1 10 65911.80 65981.50 -32945.90
 fm12.3     2 12 65747.22 65830.87 -32861.61 1 vs 2 168.5725  &lt;.0001</code></pre>
 </div>
 </div>
-<p><strong>b) Power-of-time variance function vs.&nbsp;timepoint-specific variances</strong></p>
+<p>LR test shows a statistically significant difference between the AR(1) and general correaltion structures (LR = 168.57, p &lt; 0.0001). Reject the null that the AR(1) structure can adequately describe the correlations. General correlation structure is again preferred over AR(1).</p>
+</section>
+<section id="power-of-time-versus-timpoint-specific-variance" class="level3">
+<h3 class="anchored" data-anchor-id="power-of-time-versus-timpoint-specific-variance">Power of Time versus Timpoint Specific Variance</h3>
 <div class="cell">
 <div class="cell-output cell-output-stdout">
 <pre><code>       df      AIC
@@ -1427,10 +1660,17 @@ fm12.3 12 65747.22
 fmA.vc 12 65775.01</code></pre>
 </div>
 </div>
+<p>The power of time variance function M12.3 is again preferred over the timepoint specific variance function MA.vc with AIC values 65727.22 and 65775.01 respectively.</p>
 </section>
-<section id="r12.9-residual-plots-for-model-m12.3" class="level4">
-<h4 class="anchored" data-anchor-id="r12.9-residual-plots-for-model-m12.3">R12.9 Residual plots for model M12.3</h4>
-<p><strong>a) Plots (and boxplots) of raw residuals</strong></p>
+</section>
+</section>
+<section id="model-diagnostics-and-fixed-effects" class="level1">
+<h1>7. Model Diagnostics and Fixed Effects</h1>
+<p>After evaluating variance and covariance structures M12.3 is used to examine residual diagnostics and evaluate fixed effects.</p>
+<section id="residual-diagnostics" class="level2">
+<h2 class="anchored" data-anchor-id="residual-diagnostics">Residual Diagnostics</h2>
+<section id="raw-residuals" class="level3">
+<h3 class="anchored" data-anchor-id="raw-residuals">Raw Residuals</h3>
 <div class="cell">
 <div class="cell-output-display">
 <div>
@@ -1440,7 +1680,10 @@ fmA.vc 12 65775.01</code></pre>
 </div>
 </div>
 </div>
-<p><strong>b) Plots of Pearson residuals vs fitted values</strong></p>
+<p>Raw residuals box plot shows slight increase in range by visit for females but overall about the same for both. This aligns with previous assessments where females are more strongly correlated with the means. Males have stronger dispersion in the tails than females and slightly shorter inter quartile ranges. Appear to be primarily scattered around zero and no clear patterns or distinct unequal variances indicating our assumptions are valid.</p>
+</section>
+<section id="pearson-residuals" class="level3">
+<h3 class="anchored" data-anchor-id="pearson-residuals">Pearson Residuals</h3>
 <div class="cell">
 <div class="cell-output-display">
 <div>
@@ -1464,7 +1707,10 @@ fmA.vc 12 65775.01</code></pre>
 </div>
 </div>
 </div>
-<p><strong>c) Plots (and boxplots) of normalized residuals</strong></p>
+<p>Overall residuals show general distribution around zero across the range of fitted values. No strong trend. By visit, residuals appear generally similar across the three visits. Residuals are generally distributed around zero. No obvious trends. Pearson residual plots by sex show they are generally distributed around zero for both females and males. Both groups demonstrate a relatively similar range of residual values though males appear to have a little more dispersion compared to females. Overall there is no substantially different model fit by visit or sex.</p>
+</section>
+<section id="normalized-residuals" class="level3">
+<h3 class="anchored" data-anchor-id="normalized-residuals">Normalized Residuals</h3>
 <div class="cell">
 <div class="cell-output-display">
 <div>
@@ -1481,9 +1727,12 @@ fmA.vc 12 65775.01</code></pre>
 </div>
 </div>
 </div>
+<p>Normalized residuals appear evenly spread around zero with no strong patterns or trends. Better fit than raw residuals for both sexes but stronger dispersion in males than the raw residuals plot. No violation of normality assumptions. Q-Q plot by visit shows no normality assumptions are violated.</p>
 </section>
-<section id="r12.10-sequential-f-tests-for-fixed-effects-of-model-m12.3" class="level4">
-<h4 class="anchored" data-anchor-id="r12.10-sequential-f-tests-for-fixed-effects-of-model-m12.3">R12.10 Sequential F-tests for fixed effects of model M12.3</h4>
+</section>
+<section id="sequential-f-tests-for-fixed-effects" class="level2">
+<h2 class="anchored" data-anchor-id="sequential-f-tests-for-fixed-effects">Sequential F-Tests for Fixed Effects</h2>
+<p>Sequential F-tests are performed to evaluate the contribution of visit, sex, and their interaction to the mean structure of model M12.3.</p>
 <div class="cell">
 <div class="cell-output cell-output-stdout">
 <pre><code>Denom. DF: 7867 
@@ -1494,24 +1743,110 @@ sex.f             1      6.07  0.0138
 visit.f:sex.f     2      6.85  0.0011</code></pre>
 </div>
 </div>
+<p>Results indicate visit, sex, and their interaction are all significant predictors of systolic blood pressure. There is an indication that outcomes will different signifcantly across three visits suggesting that measurements change over time. Main effect for sex indicated that outcomes differ significantly between females and males when averaged across visits. The interaction between sex and visit also showed significant. This suggests the pattern of change in the outcome across visits differs between females and males. This means the difference between females and males was not consistent across all three visits.</p>
 </section>
-<section id="r12.11-likelihood-ratio-and-sequential-f-tests-of-hypotheses-about-the-fixed-effects-for-models-m12.3a-m12.4-and-m12.5" class="level4">
-<h4 class="anchored" data-anchor-id="r12.11-likelihood-ratio-and-sequential-f-tests-of-hypotheses-about-the-fixed-effects-for-models-m12.3a-m12.4-and-m12.5">R12.11 Likelihood ratio and sequential F-tests of hypotheses about the fixed effects for models M12.3a, M12.4, and M12.5</h4>
-<p><strong>a) Models needed for LR test</strong></p>
-<p><strong>b) LR test for the mean linear time trend and interaction term</strong></p>
+<section id="comparison-of-fixed-effect-structures" class="level2">
+<h2 class="anchored" data-anchor-id="comparison-of-fixed-effect-structures">Comparison of Fixed-Effect Structures</h2>
+<section id="model-specifications" class="level3">
+<h3 class="anchored" data-anchor-id="model-specifications">Model Specifications</h3>
 <div class="cell">
-<div class="cell-output cell-output-stdout">
-<pre><code>        df      AIC
-fm12.3a 12 65748.33
-fm12.4  10 65753.52</code></pre>
+<div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>lm1a.form <span class="ot">&lt;-</span> <span class="fu">formula</span>(sbp <span class="sc">~</span> visit.f <span class="sc">+</span> sex.f <span class="sc">+</span> visit.f<span class="sc">:</span>sex.f)</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>fm12<span class="fl">.3</span>a <span class="ot">&lt;-</span> <span class="fu">update</span>(fm12<span class="fl">.3</span>, lm1a.form, <span class="at">method =</span> <span class="st">"ML"</span>, <span class="at">data =</span> longway_model)</span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>lm2.form <span class="ot">&lt;-</span> <span class="fu">formula</span>(sbp <span class="sc">~</span> YearsFromV1 <span class="sc">+</span> sex.f <span class="sc">+</span> sex.f<span class="sc">:</span>YearsFromV1)</span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>fm12<span class="fl">.4</span> <span class="ot">&lt;-</span> <span class="fu">update</span>(fm12<span class="fl">.3</span>, lm2.form, <span class="at">method =</span> <span class="st">"ML"</span>, <span class="at">data =</span> longway_model)</span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a>lm3.form <span class="ot">&lt;-</span> <span class="fu">update</span>(lm2.form, . <span class="sc">~</span> . <span class="sc">-</span> sex.f<span class="sc">:</span>YearsFromV1)</span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a>fm12<span class="fl">.5</span> <span class="ot">&lt;-</span> <span class="fu">update</span>(fm12<span class="fl">.3</span>, lm3.form, <span class="at">method =</span> <span class="st">"ML"</span>, <span class="at">data =</span> longway_model)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
-<div class="cell-output cell-output-stdout">
-<pre><code>       Model df      AIC      BIC    logLik   Test  L.Ratio p-value
-fm12.4     1 10 65753.52 65823.23 -32866.76                        
-fm12.5     2  9 65754.30 65817.04 -32868.15 1 vs 2 2.784461  0.0952</code></pre>
+<p>Model M12.3a assesses whether the pattern of SBP across study visits differs between males and females. It allows SBP to change differently at each visit for each sex. Model M12.4 assesses if the rate of change for SBP over time is different between males and females. It assumes a linear relationship between continuous time and SBP and includes the time by sex interaction. Model M12.5 assesses whether SBP changes over time at the same rate for females and males. It allows average SBP levels to vary by sex but assumes a common linear rate of change with continuous time.</p>
+</section>
+<section id="likelihood-ratio-test-for-the-time-by-sex-interaction" class="level3">
+<h3 class="anchored" data-anchor-id="likelihood-ratio-test-for-the-time-by-sex-interaction">Likelihood Ratio Test for the Time by Sex interaction</h3>
+<p>The linear model containing the interaction between sex and time was compared to a model without the interaction to evaluate whether the interaction improves model fit.</p>
+<div class="cell">
+<div class="cell-output-display">
+<table class="table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: right;">df</th>
+<th style="text-align: right;">AIC</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">fm12.3a</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">65748.33</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">fm12.4</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">65753.52</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="cell-output-display">
+<table class="table table-sm table-striped small">
+<colgroup>
+<col style="width: 10%">
+<col style="width: 8%">
+<col style="width: 4%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 14%">
+<col style="width: 10%">
+<col style="width: 12%">
+<col style="width: 14%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: right;">Model</th>
+<th style="text-align: right;">df</th>
+<th style="text-align: right;">AIC</th>
+<th style="text-align: right;">BIC</th>
+<th style="text-align: right;">logLik</th>
+<th style="text-align: left;">Test</th>
+<th style="text-align: right;">L.Ratio</th>
+<th style="text-align: right;">p-value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">fm12.4</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">65753.52</td>
+<td style="text-align: right;">65823.23</td>
+<td style="text-align: right;">-32866.76</td>
+<td style="text-align: left;"></td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: right;">NA</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">fm12.5</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">65754.30</td>
+<td style="text-align: right;">65817.04</td>
+<td style="text-align: right;">-32868.15</td>
+<td style="text-align: left;">1 vs 2</td>
+<td style="text-align: right;">2.784461</td>
+<td style="text-align: right;">0.0951827</td>
+</tr>
+</tbody>
+</table>
 </div>
 </div>
-<p><strong>c) Sequential-approach F-tests for terms in model M12.5</strong></p>
+<p>The LR test compared M12.4 to M12.5 to determine whether the time by sex interaction significantly improved model fit. The interaction was not significant (L.Ratio 2.78, p = 0.0952) suggesting there is not enough evidence to conclude that the rate of SBP change differs between males and females over time.</p>
+<p>Model M12.3a had the lowest AIC of 65748.33 suggesting the best relative fit among the three models. This shows that treating visit as a categoricable variable may capture SBP better over time than assuming a linear relationship.</p>
+</section>
+<section id="sequential-f-tests-for-the-simplified-mean-model" class="level3">
+<h3 class="anchored" data-anchor-id="sequential-f-tests-for-the-simplified-mean-model">Sequential F-Tests for the Simplified Mean Model</h3>
+<p>Sequential F-tests were ferformed to evaluate the remaining fixed effects in the simplified linear time model. Although M12.5 was not the best performing, further evaluations provide insight as to the simplified effects.</p>
 <div class="cell">
 <div class="cell-output cell-output-stdout">
 <pre><code>Denom. DF: 7870 
@@ -1521,9 +1856,12 @@ YearsFromV1     1     15.78  0.0001
 sex.f           1      6.02  0.0141</code></pre>
 </div>
 </div>
+<p>Sequential F tests indicate that both time and sex are statistically significant predictors of SBP. There is a suggestion that SBP changes significantly over time and that there is an overall difference in SBP between females and males after accounting for time.</p>
 </section>
-<section id="the-estimated-variance-covariance-and-correlation-matrices-for-the-model-m12.5" class="level4">
-<h4 class="anchored" data-anchor-id="the-estimated-variance-covariance-and-correlation-matrices-for-the-model-m12.5">The estimated variance-covariance and correlation matrices for the model M12.5</h4>
+</section>
+<section id="model-variance-covariance-structure" class="level2">
+<h2 class="anchored" data-anchor-id="model-variance-covariance-structure">Model Variance-Covariance Structure</h2>
+<p>Estimated marginal variance-covariance and correaltion matrices were examined for the simplified mean model.</p>
 <div class="cell">
 <div class="cell-output cell-output-stdout">
 <pre><code>Marginal variance covariance matrix
@@ -1541,9 +1879,33 @@ Visit 2 0.45334 1.00000 0.47592
 Visit 3 0.41752 0.47592 1.00000</code></pre>
 </div>
 </div>
-
-
+<p>The marginal variance-covariance matrix shows SBP variability increases across visits with the highest occurring at visit 3 (386.88) and the lowest at visit 1 (244.94). Positive covariances between visits indicate SBP measures tend to vary together across repeated measures. The marginal correlation matrix shows positive correlations between SBP measures through all three visits. This indicates again individuals who have higher SBP at one visit tend to have higher SBP at the other visits.</p>
 </section>
+</section>
+<section id="final-model-and-results" class="level1">
+<h1>8. Final Model and Results</h1>
+<section id="model-selection-summary" class="level2">
+<h2 class="anchored" data-anchor-id="model-selection-summary">Model Selection Summary</h2>
+<p>The final model was selected by comparing variance structures, correlation structures, and the fixed effects specifications. The general correlation structure M12.3 provided the best fit among the correlation models while allowing heterogeneous variance accounting for differences in residual variation across visits and sexes. The categorical model with a sex by visit interaction M12.3a had the lowest AIC of the fixed effects models considered. Therefore the preferred model accounts for differences in SBP across visits and sexes while allowing repeated measures to be correlated and residual variability to differ.</p>
+</section>
+<section id="interpretation-of-fixed-effects" class="level2">
+<h2 class="anchored" data-anchor-id="interpretation-of-fixed-effects">Interpretation of Fixed Effects</h2>
+<p>The sequential F tests indicated that visit, sex, and their interaction were all significant predictors of SBP. There is evidence to suggest that SBP changes across all three visits and differs between female and male participants. There is also an indication that the pattern of change in SBP across visits is not the same between sexes. This suggests the differences between female and male subjects should be interpreted separate across the visits,</p>
+</section>
+<section id="interpretation-of-variance-covariance-structure" class="level2">
+<h2 class="anchored" data-anchor-id="interpretation-of-variance-covariance-structure">Interpretation of Variance-Covariance Structure</h2>
+<p>The variance-covariance structure indicates there is an increase in variability in SBP accumulating at visit 3. Positive correlations overall suggest those with higher SBP at any visit will have a higher SBP at other visits. The estimated variance function parameters were larger for females than males suggesting that there is a stronger relationship between fitted SBP and residual variability for females. The findings support the accountance of both heterogeneous variance and the within subject correlation.</p>
+</section>
+<section id="overall-findings" class="level2">
+<h2 class="anchored" data-anchor-id="overall-findings">Overall Findings</h2>
+<p>SBP changed significantly over time and differed by sex. The significant interaction term indicates the longitudinal changes were not consistent between sexes. Repeated measures were positively correlated and residual variability increased across the visits. Accounting for the characteristics provided a better depiction of the longitudinal data rather than assuming constant variance and independent observations.</p>
+</section>
+</section>
+<section id="conclusion" class="level1">
+<h1>9. Conclusion</h1>
+<p>This project examines longitudinal changes in systolic blood pressure and assesses whether these changes are different between female and male participants in the Jackson Heart Study. Results indicate SBP changes significantly across visits and differed between sexes and followed different patterns of changes between females and males. Repeated measures are positively correlated within individuals and residual variability increased across the three visits. This demonstrates the importance of accounting for heterogeneous variance and the within subject correlations. Overall the selected modeling approach provided a more appropriate display of the data and exemplified why it is necessary to consider both time and sex when evaluating changes in systolic blood pressure.</p>
+
+
 </section>
 
 </main> <!-- /main -->
