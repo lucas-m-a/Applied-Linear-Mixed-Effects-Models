@@ -1,9 +1,966 @@
 ---
 title: "Applied-Linear-Mixed-Effects-Models"
+subtitle: "Does systolic blood pressure change over time and does sex affect that roc"
 author: "Lucas Alderfer"
 bibliography: citations.bib
+editor: source
 ---
 
-[22 page](22.qmd)
 
 
+```{r installs, echo=FALSE, warning=FALSE, message=FALSE}
+#install.packages("tidyverse")
+#install.packages("readr")
+#install.packages("lattice")
+#install.packages("knitr")
+#install.packages("psych")
+#install.packages("nlme")
+#install.packages("broom")
+```
+
+### Chapters 2 and 3
+
+```{r libraries, warning=FALSE, message=FALSE}
+library(tidyverse)
+library(readr)
+library(lattice)
+library(knitr)
+library(dplyr)
+library(psych)
+library(nlme)
+library(broom)
+```
+
+```{r data, echo=FALSE, warning=FALSE, message=FALSE}
+#| code-fold: true
+
+analysis1 <- read_csv("G:/.shortcut-targets-by-id/1tq5G_UrV2_qbv2NCEdtjrFOH7Vjyuz0H/JHS data/analysis1.csv")
+analysis2 <- read_csv("G:/.shortcut-targets-by-id/1tq5G_UrV2_qbv2NCEdtjrFOH7Vjyuz0H/JHS data/analysis2.csv")
+analysis3 <- read_csv("G:/.shortcut-targets-by-id/1tq5G_UrV2_qbv2NCEdtjrFOH7Vjyuz0H/JHS data/analysis3.csv")
+```
+
+```{r fixingDiab3Cat, warning=FALSE}
+#| code-fold: true
+
+#fixing diab3cat
+
+#diab3cat 0 non, 1 pre, 2 diabetic
+diab_levels <- c(
+  "Non-Diabetic",
+  "Pre-Diabetic",
+  "Diabetic"
+)
+
+analysis1$diab3cat <- factor(
+  analysis1$diab3cat,
+  levels = diab_levels
+)
+
+analysis2$diab3cat <- factor(
+  analysis2$diab3cat,
+  levels = 0:2,
+  labels = diab_levels
+)
+
+analysis3$diab3cat <- factor(
+  analysis3$diab3cat,
+  levels = 0:2,
+  labels = diab_levels
+)
+
+kable(data.frame(A1 = unique(analysis1$diab3cat), A2 = unique(analysis2$diab3cat), A3 = unique(analysis3$diab3cat)), caption = "Diabetes Levels per Analysis")
+```
+
+```{r fixingdialysis, warning=FALSE, message=FALSE}
+#| code-fold: true
+#| ouvisitut: false
+
+#fixing DialysisEver
+names(analysis2)[names(analysis2) == "dialysisEver"] <- "DialysisEver"
+
+analysis1$DialysisEver <- factor(
+  analysis1$DialysisEver,
+  levels = c("No", "Yes")
+)
+
+analysis2$DialysisEver <- factor(
+  analysis2$DialysisEver,
+  levels = c(0, 1),
+  labels = c("No", "Yes")
+)
+
+analysis3$DialysisEver <- factor(
+  analysis3$DialysisEver,
+  levels = c(0, 1),
+  labels = c("No", "Yes")
+)
+
+unique(analysis1$DialysisEver)
+unique(analysis2$DialysisEver)
+unique(analysis3$DialysisEver)
+```
+```{r dialysisKable}
+#| code-fold: true
+
+kable(data.frame(A1 = c("No", "NA", "Yes"), A2 = c("NA", "", ""),A3 = c("No", "Yes", "")),caption = "Dialysis History Levels per Analysis")
+```
+
+```{r longway}
+#| code-fold: true
+
+
+longway <- bind_rows(analysis1, analysis2, analysis3)
+kable(head(longway))
+```
+
+```{r checkingLongway}
+#| code-fold: true
+
+
+#checking longway
+longway %>%
+  group_by(subjid) %>%
+  summarise(n_visits = n_distinct(visit), .groups = "drop") %>%
+  count(n_visits)%>%
+  kable(caption = "Subjects by Visits")
+#all 2653 subjids were at all 3 visits
+
+longway %>%
+  count(subjid, visit) %>%
+  filter(n > 1)
+#no duplicate subjid visits
+
+longway %>%
+  select(subjid, visit, VisitDate, DaysFromV1, YearsFromV1) %>%
+  arrange(subjid, visit) %>%
+  head(12) %>%
+  kable(caption = "Combined Data Preview")
+```
+
+All 2653 subjids were at all 3 visits. No duplicate subjid visits.
+
+```{r checkingVariables}
+#| code-fold: true
+
+#in all 3
+commons <- Reduce(intersect, list(names(analysis1), names(analysis2), names(analysis3)))
+kable(commons, caption = "Variables Present in all 3 Analyses")
+
+#only in 1
+kable(setdiff(names(analysis1), union(names(analysis2), names(analysis3))), caption = "Variables unique to Analysis 1")
+
+#only in 2
+kable(setdiff(names(analysis2), union(names(analysis1), names(analysis3))), caption = "Variables unique to Analysis 2")
+
+#only in 3
+kable(setdiff(names(analysis3), union(names(analysis1), names(analysis2))), caption = "Variables unique to Analysis 3")
+
+#structure subj id -> a1 a2 a3
+```
+
+```{r longwayCommons}
+#| code-fold: true
+
+
+longway_com <- longway[, commons]
+longway_com <- arrange(longway_com, subjid)
+```
+
+```{r xyplots}
+#| code-fold: true
+
+
+#R3.1 p 40
+xy1 <-xyplot(sbp ~ YearsFromV1,
+       groups = subjid,
+       data = longway_com,
+       type = "l",
+       lty = 1)
+xy1
+
+xy2 <-xyplot(sbp ~ YearsFromV1 | Diabetes,
+       groups = subjid,
+       data = longway_com,
+       type = "l",
+       lty = 1)
+xy2
+
+xy3 <-xyplot(sbp ~ YearsFromV1 | sex,
+       groups = subjid,
+       data = longway_com,
+       type = "l",
+       lty = 1)
+xy3
+```
+
+```{r visitPatterns}
+#| code-fold: true
+
+
+#R3.2
+#checking visit patterns
+visit_pattern <- longway_com %>%
+  group_by(subjid) %>%
+  summarise(visits = paste(sort(unique(visit)), collapse = "-"), .groups = "drop")
+
+table(visit_pattern$visits)
+```
+
+All 2653 subjids appeared at all 3 visits.
+
+```{r diabetesPatterns}
+#| code-fold: true
+
+
+#checking diabetes patterns
+diabetes_pattern <- longway_com %>%
+  arrange(subjid, visit) %>%
+  group_by(subjid) %>%
+  summarise(diabetes_pattern = paste(ifelse(is.na(Diabetes), "Missing", as.character(Diabetes)), collapse = "-"), .groups = "drop")
+
+diabetes_pattern %>% count(diabetes_pattern) %>% arrange(desc(n)) %>% kable(caption = "Diabetes Patterns")
+```
+
+The second visit appears to have the most missing recordings of diabetes status.
+
+```{r sexChanges}
+#| code-fold: true
+
+
+#check sex
+table(longway_com$sex, useNA = "ifany")
+table(longway_com$visit, longway_com$sex, useNA = "ifany")
+```
+
+No changes in sex.
+
+```{r sbpSummary}
+#| code-fold: true
+
+
+#R3.3 p42
+#summary stats
+
+sbp_summary <- longway_com %>%
+  group_by(YearsFromV1, sex) %>%
+  summarise(n = sum(!is.na(sbp)), mean_sbp = mean(sbp, na.rm = TRUE), sd_sbp = sd(sbp, na.rm = TRUE), median_sbp = median(sbp, na.rm = TRUE), .groups = "drop")
+
+kable(sbp_summary)
+```
+
+```{r bwsbppervisitbysex}
+#| code-fold: true
+
+
+#R3.4 p43
+bw1 <- bwplot(sbp ~ factor(visit) | sex, data = longway_com)
+bw1
+```
+
+
+```{r checkingSBP}
+#| code-fold: true
+
+
+#R3.5 number of patients by sex and missing-data pattern? p46
+longway_com %>%
+  filter(is.na(sbp)) %>%
+  select(subjid, visit, YearsFromV1, sex, sbp) %>%
+  kable(caption = "Subjects missing SBP")
+```
+
+
+```{r sbpComps}
+#| code-fold: true
+
+
+#fig3.4 47
+sbp_complete <- longway_com %>%
+  select(subjid, visit, sbp) %>%
+  tidyr::pivot_wider(names_from = visit, values_from = sbp, names_prefix = "SBP_V") %>%
+  drop_na()
+
+#uses pysch lib
+pairs.panels(sbp_complete[, c("SBP_V1", "SBP_V2", "SBP_V3")], method = "pearson",hist.col = "thistle")
+```
+
+
+```{r corrMXSBP}
+#| code-fold: true
+
+
+#var cov mx R3.6 p48
+sbp_x <- sbp_complete[, c("SBP_V1", "SBP_V2", "SBP_V3")]
+(varx <- var(sbp_x, use = "complete.obs"))  #varcov mx
+
+print(cor(sbp_x, use = "complete.obs")) #correlation mx
+kable(diag(varx), caption = "Diagonal of Covariance Matrix") #diag of cov mx
+
+kable(cov2cor(varx), caption = "Correlation Matrix for SBP") #sam as cor() cor mx
+```
+
+
+```{r hypertensionChanges}
+#| code-fold: true
+
+
+#hypertension
+kable(table(longway_com$HTN, useNA = "ifany"), caption = "Hypertension Counts")
+kable(as.data.frame(table(longway_com$visit,longway_com$HTN,useNA = "ifany"), caption = "Hypertension Counts by Visit"))
+
+#did htn stay same
+longway_com %>%
+  group_by(subjid) %>%
+  summarise(n_HTN = n_distinct(HTN, na.rm = TRUE), .groups = "drop") %>%
+  count(n_HTN) %>%
+  kable(caption = "Changes in Hypertension, 1 = no changes, 2 = changes")
+
+baseline_htn <- longway_com %>%
+  filter(visit == 1) %>%
+  select(subjid, baseline_HTN = HTN)
+
+longway_htn <- longway_com %>%
+  left_join(baseline_htn, by = "subjid")
+
+kable(table(longway_htn$baseline_HTN, useNA = "ifany"))
+```
+
+```{r SBPmsrs}
+#| code-fold: true
+
+
+#fig3.5 individual SBP means over the three visits separated by sex and baseline hypertension status
+sbp_means <- longway_htn %>%
+  group_by(visit, sex, baseline_HTN) %>%
+  summarise(mean_sbp = mean(sbp, na.rm = TRUE), .groups = "drop")
+
+fig3.5 <- xyplot(
+  sbp ~ visit | baseline_HTN * sex,
+  data = longway_htn,
+  fun = mean,
+  type = "b",
+  xlab = "Visit",
+  ylab = "Mean Systolic Blood Pressure"
+)
+fig3.5
+
+#individual SBP measurements over the three visits separated by sex and baseline hypertension status
+fig3.5b <- xyplot(
+  sbp ~ visit | baseline_HTN * sex,
+  groups = subjid,
+  data = longway_htn,
+  type = "l",
+  lty = 1,
+  xlab = "Visit",
+  ylab = "Systolic Blood Pressure"
+)
+
+fig3.5b
+```
+
+```{r longwaylong}
+#| code-fold: true
+
+longwaylong <- longway[complete.cases(longway[, c("sbp", "YearsFromV1", "sex", "HTN", "age", "BMI")]), ]
+```
+
+### Chapters 5 and 6
+
+```{r lm1make}
+#| code-fold: true
+
+
+lm1 <- lm(sbp ~ YearsFromV1*sex, data = longwaylong)
+kable(tidy(lm1), caption = "Summary for lm1", digits = 3)
+
+mflongway <- model.frame(lm1)
+
+gls1 <- gls(sbp ~ YearsFromV1*sex, data = mflongway)
+kable(as.data.frame(summary(gls1)$tTable), caption = "Summary for gls1", digits = 3)
+
+
+kable(head(model.matrix(lm1)), caption = "Model Matrix lm1")
+```
+
+```{r lm1anova}
+#| code-fold: true
+
+kable(anova(lm1), caption = "ANOVA for lm1", digits = 3)
+```
+
+```{r lm1resid}
+#| code-fold: true
+
+#ch6 p118
+plot(fitted(lm1), resid(lm1)) #Raw residuals for model lm1 residuals vs fitted values
+abline(h = seq(-100, 100, by = 20), col = "grey")
+abline(v = seq(0, 100, by = 10), col = "grey")
+```
+
+```{r lm1residnorm}
+#| code-fold: true
+
+
+#Raw residuals for model lm1 residuals vs fitted values, normal qq plot
+plot(predict(lm1), resid(lm1), main = "Residuals vs. Fitted Values for Model lm1")
+qqnorm(resid(lm1), main = "Normal Q-Q Plot for Model lm1")
+qqline(resid(lm1))
+```
+
+```{r lm2make}
+#| code-fold: true
+
+
+lm2 <- lm(sbp ~ YearsFromV1*sex + HTN + age + BMI, data = longwaylong)
+kable(tidy(lm2), caption = "Summary for lm2", digits = 3)
+```
+
+```{r lm1lm2anova}
+#| code-fold: true
+
+
+kable(data.frame(nobs(lm1), nobs(lm2)))
+kable(anova(lm1, lm2), caption = "Two way anova for lm1 and lm2", digits = 3)
+```
+
+```{r lm2resid}
+#| code-fold: true
+
+
+plot(fitted(lm2), resid(lm2), main = "Raw residuals for model lm2 residuals vs fitted values") #Raw residuals for model lm2 residuals vs fitted values
+abline(h = seq(-100, 100, by = 20), col = "grey")
+abline(v = seq(100, 200, by = 10), col = "grey")
+
+plot(predict(lm2), resid(lm2))
+qqnorm(resid(lm2), main = "Normal Q-Q Plot for Model lm2")
+qqline(resid(lm2))
+```
+
+
+### Chapter 8
+#### Fitting Linear Models with Heterogenous Variance: the gls() function
+
+#### 8.1
+
+```{r initializing}
+#| code-fold: true
+
+
+#8.1 def and initialization of an object class varIdent
+longway_com$visit.f <- factor(longway_com$visit)
+
+val <- c("2" = 2) #inital sd ratio for visit 2 relative to visit 1
+fix <- c("3" = 3) #sd ratio for visit 3 fixed at 3 relative to visit 1
+
+frm <- formula(~1|visit.f) #visit.f is a stratifying factor: variance depends on visit
+vf0 <- varIdent(value = val, fixed = fix, form = frm) #var. function object defined
+
+vf0i <- Initialize(vf0, longway_com) #... and initialized
+```
+
+#### 8.2
+
+a) Coefficients on the natural / unconstrained scale ($\delta_1 \equiv 1, \delta_2$)
+```{r coeffNatty}
+#| code-fold: true
+
+#8.2 extracting and assigning coeffs to an initialized object of class varIdent
+coef(vf0i, unconstrained = FALSE, allCoef = TRUE) #all coefs
+coef(vf0i, unconstrained = FALSE, allCoef = FALSE) #varying only
+```
+b) Coefficients on the unconstrained scale ($\delta_2, \delta_3$)
+
+```{r coeffWild}
+coef(vf0i, unconstrained = TRUE, allCoef = TRUE) #all delta coefs
+coef(vf0i, unconstrained = TRUE, allCoef = FALSE) #varying (default)
+
+coef(vf0i) <- c(.6)
+coef(vf0i, allCoef = TRUE)
+```
+#### 8.3
+
+```{r extractionZone}
+summary(vf0i) #summary
+formula(vf0i) #var fnct formula
+getCovariate(vf0i) #variance covariate
+getGroupsFormula(vf0i) #formula for variance strata
+
+length(stratum <- getGroups(vf0i)) #length of stratum indicator
+unique(stratum) #unique strata
+stratum[1:6] #first 6 obs
+varWeights(vf0i)[3:6] #variance weights 1/lambdai:(7.8)
+logLik(vf0i) #contribution to the log-likelihood
+```
+
+#### 8.5
+
+```{r glsfitobject, warning=FALSE, message=FALSE}
+#table 8.2
+gls.fit <- gls(sbp ~ YearsFromV1*sex, data = longway_com, weights = vf0, correlation = corCompSymm(form = ~1 | subjid), na.action = na.omit)
+summary(gls.fit)
+```
+
+a) Extracting results directly from the object gls.fit of class gls
+
+```{r glsExtract, warning=FALSE, message=FALSE}
+cl<- getCall(gls.fit)
+cl$weights
+intervals(gls.fit, which = "var-cov")$varStruct
+head(resid(gls.fit, type = "pearson")) #pearson residuals
+mSt <- gls.fit$modelStruct #var-cov structure
+vF <- mSt$varStruct #variance function
+```
+
+b) Extracting results from an auxiliary object vF of class varFunc
+
+```{r varExtract, warning=FALSE, message=FALSE}
+summary(vF) #summary
+formula(vF) #variance-function formula
+getCovariate(vF) #variance-function covariate
+getGroupsFormula(vF) #formula for straitification
+head(getGroups(vF)) #stratification variable
+coef(vF) #deltahat unconstrained
+coef(vF, unconstrained = FALSE) #deltahat constrained
+logLik(vF) #contribution to log likelihood
+head(varWeights(vF)) #variance weights (1/lambdahati)
+```
+
+### Chapter 9
+
+#### Linear Model with Heterogenous Variance
+
+Estimates and confidence intervals for timepoint-specific variance for model M9.1
+
+a) Selected results for the model with timepoint-specific variances
+
+```{r resultCenter}
+#| code-fold: true
+
+#R9.1
+
+longway_com$sex.f <- factor(longway_com$sex)
+
+lm1.form <- formula(sbp ~ visit.f + sex.f + visit.f:sex.f)
+
+fm9.1 <- gls(lm1.form, weights = varIdent(form = ~1|visit.f), data = longway_com, na.action = na.omit)
+summary(fm9.1)
+
+fm9.1$modelStruct$varStruct
+intervals(fm9.1, which = "var-cov")
+```
+
+b) REML-based LR test of homoskedacity.
+
+```{r fmRadio}
+#| code-fold: true
+
+fm6.1 <- gls(lm1.form, data = longway_com, na.action = na.omit)
+intervals(fm6.1)
+
+kable(anova(fm6.1, fm9.1), caption = "two way anova of M6.1 and M9.1 where $M6.1 \\subset M9.1$")
+```
+
+a) Models with various variance functions
+
+```{r variousVariances, warning=FALSE, message=FALSE}
+fm9.2 <- update(fm9.1, weights = varPower(form = ~visit)) #delta group
+fm9.3 <- update(fm9.1, weights = varPower(form = ~visit|sex.f)) #strata = treat.f -> sex.f
+fm9.4 <- update(fm9.1, weights = varPower()) #delta mu group
+fm9.5 <- update(fm9.1, weights = varPower(fixed = 1)) #mu group
+```
+
+b) Test of the variance structure: equal power of time for the two sexes
+
+```{r variousVariancesTb, warning=FALSE, message=FALSE}
+kable(anova(fm9.2, fm9.3), caption = "Two way ANOVA of M9.2 and M9.3 where $M9.2 \\subset M9.3$")
+```
+
+c) Test of the variance structure: power of time vs time-point specific variances
+
+```{r variousVariancesTc, warning=FALSE, message=FALSE}
+kable(anova(fm9.2, fm9.1), caption = "Two way ANOVA of M9.2 and M9.1 where $M9.2 \\subset M9.1$")
+```
+
+d) Test of the variance structure: power of the mean value equal to one
+
+```{r variousVariancesTd, warning=FALSE, message=FALSE}
+kable(anova(fm9.5, fm9.4), caption = "Two way ANOVA of M9.2 and M9.1 where $M9.5 \\subset M9.4$")
+```
+
+e) AIC for models M9.1-M9.5
+
+```{r variousVariancesAIC, warning=FALSE, message=FALSE}
+kable(AIC(fm9.1, fm9.2, fm9.3, fm9.4, fm9.5), caption = "Nonnested models, Smaller AIC $\\approx$ better fit")
+```
+
+M9.3 has the best fit as it has the lowest AIC.
+
+### Chapter 11
+
+#### R9.3 p 168
+
+**a) Model M9.2: Power of time variance function**
+
+```{r}
+#extracting information form the models
+mSt2 <- fm9.2$modelStruct #model structure
+vF2 <- mSt2$varStruct #variance functions
+summary(vF2) #summary delta hat
+summary(fm9.2)$sigma #sigma hat
+```
+
+**b) Model M9.3: Power of time with treatment specific coefficients**
+
+```{r}
+#extracting information form the models
+mSt3 <- fm9.3$modelStruct #model structure
+vF3 <- mSt3$varStruct #variance functions
+summary(vF3) #summary delta hat 1, delta hat 2
+coef(vF3) #sigma 1 hat , sigma 2 hat
+formula(vF3) #variance funciton formula
+varWeights(vF3)[3:10] #weights for two subjids
+```
+
+#### R9.4 Residual plots for model M9.2 p169
+
+**a) Raw Residuals**
+
+```{r}
+plot(fm9.2, resid(.,type = "response") ~ fitted(.)) #raw vs fitted
+plot(fm9.2, resid(., type = "response") ~ YearsFromV1) #raw vs time
+bwplot(resid(fm9.2) ~ visit.f, pch = "|", data = longway_com) #raw vs visit.f
+```
+
+**b) Pearson Residuals**
+
+```{r}
+plot(fm9.2, resid(., type = "pearson") ~ fitted(.)) #pearson vs fitted
+plot(fm9.2, resid(., type = "pearson") ~ YearsFromV1) #pearson vs time
+bwplot(resid(fm9.2, type = "pearson") ~ visit.f, pch = "|", data = longway_com)
+```
+
+**c) Scale-location plots**
+
+```{r}
+plot(fm9.2, sqrt(abs(resid(., type = "response"))) ~ fitted(.), type = c("p", "smooth")) #fig9.2a
+plot(fm9.2, sqrt(abs(resid(., type = "pearson"))) ~ fitted(.), type = c("p", "smooth")) #fig9.2b
+```
+
+#### R11.1 R Syntax: Semivariogram and correlation function plots for corExp p201
+
+```{r}
+tx <- sort(unique(longway_com$YearsFromV1)) #Auxilary vector, 
+cX <- corExp(value = c(1, .2), form = ~tx, nugget = TRUE) #corExp obj defined, ranqe Q (10.16, nugget Q_0:(10.18), nugget defined
+Dtx <- data.frame(tx)
+(cXi <- Initialize(cX, data = Dtx))
+(getCovariate(cXi))
+Vrg <- Variogram(cXi) #semi variogram created
+plot(Vrg, smooth = FALSE, type = "l")
+corFunDt <- data.frame(dist = Vrg$dist, corF = 1 - Vrg$variog)
+plot(corFunDt, type = "l", ylim = c(0,1))
+xyplot(corF ~ dist, data = corFunDt, type = "l")
+```
+
+#### R11.2 R Syntax: Data to illustrate various correlation structures
+
+```{r}
+subj <- longway_com$subjid #subjid identifier
+occ <- longway_com$visit #visit/observation number
+time <- longway_com$YearsFromV1 #time since Visit 1
+df0 <- data.frame(subj, occ, time) #data frame for correlation analysis
+df <- df0
+```
+
+#### R11.3 R syntax: Defining and initializing an object of class corCompSymm.  The data frame df was defind in Panel R11.2
+
+```{r corCompSymmA, warning=FALSE, message=FALSE, echo=FALSE}
+cs <- corCompSymm(value = .3, form = ~1|subjid) #object defined
+cs <- Initialize(cs, longway_com) #initialized...
+coef(cs, unconstrained = FALSE) #constrained coefficient
+coef(cs) #unconstrained coefficient
+getCovariate(cs) #positions in series
+corMatrix(cs) #corr matrix displayed
+```
+
+#### R11.4 Extracting and assigning coefficients to an object class corAR1
+
+```{r}
+cs1 <- corAR1(.3, form = ~YearsFromV1) #uninitialized corAR1 struct
+coef(cs1, unconstrained = FALSE) #Constrained coefficient
+coef(cs1) #unconstrained coefficient
+YearsFromV1 <- 1:3 #a covariate with values 1,2,3
+corMatrix(cs1, covariate = YearsFromV1) #Corr(R_i) of uninitialized object
+df2 <- data.frame(YearsFromV1) #an auxiliary data frame
+cs1i <- Initialize(cs1, data = df2) #initialized corAR1 object
+corMatrix(cs1i) #corAR1 matrix displayed
+chL <- corMatrix(cs1i, corr = FALSE) #cholesky factor
+solve(t(chL) %*% chL) #back to Corr(R_i)
+```
+
+#### R11.5 R Syntax: Defining and initializing an object of class corAR1.  The data frame df was defined in Panel R11.2
+
+**b) Recommended Syntax**
+
+```{r}
+car1 <- corAR1(value = .3, form = ~visit|subjid) #recommended syntax
+car1 <- Initialize(car1, longway_com) #corAR1 class object initialized
+getCovariate(car1) #correct positions based on the visit variable
+corMatrix(car1)[[2]] #correct matrix for the 2nd subjid
+```
+
+#### R11.6 R syntax: Defining and initializing an object of class corExp.  The data frame df was defined in Panel R11.2
+
+**a) Euclidean metric**
+
+```{r}
+ceE <- corExp(value = 1, form = ~YearsFromV1|subjid) #euclidean metric
+ceE <- Initialize(ceE, longway_com)
+corMatrix(ceE) #list with corr matrices for subjids
+```
+
+**b) Manhattan metric**
+
+```{r}
+ceM <- corExp(1, ~YearsFromV1|subjid, metric = "man") #manhattan metric
+ceM <- Initialize(ceM, longway_com)
+corMatrix(ceM)[[1]] #corr matrix for the 1st subjid
+```
+
+**c) Nugget effect**
+
+```{r}
+ceEn <- corExp(c(1,.2), ~YearsFromV1|subjid, nugget = TRUE) #nugget = .2
+ceEn <- Initialize(ceEn, longway_com)
+corMatrix(ceEn)[[1]] #corr matrix for the 1st subjid
+```
+
+#### Table 11.1 R syntax: extracting results pertaining to the correlation structure from a hypothetical object gls.fit of class gls, representing a fit of linear model for correlated data
+
+**a) extracting results directly from the gls.fit model fit object**
+
+```{r}
+cl <- getCall(gls.fit) #gls()-call
+cl$correlation #correlation argument
+intervals(gls.fit, which = "var-cov")$corStruct #95% CI for rho
+getVarCov(gls.fit) #Rho hat matrices
+resid(gls.fit, type = "normalized") #normalized residuals
+mSt <- gls.fit$modelStruct #var-cov structure
+cSt <- mSt$corStruct #correlation structure
+```
+
+**b) extracting results from an auxiliary object cSt of corStruct class**
+
+```{r}
+summary(cSt)
+formula(cSt)
+getCovariate(cSt)
+coef(cSt) #rhohat star unconstrained
+coef(cSt, unconstrained = FALSE) #rho hat constrained
+logLik(cSt) #contribution to log likelihood
+corMatrix(cSt) #correlation matrices
+logDet(cSt) #log determinant
+```
+
+### Chapter 12
+
+#### R12.1 longway_com Trial: Empirical semivariograms for Pearson residuals for model M9.3.
+
+**a) per time difference**
+
+```{r}
+Vg1 <- Variogram(fm9.2, form = ~YearsFromV1|subjid)
+plot(Vg1, smooth = FALSE, xlab = "Time difference") #fig12.1a
+```
+
+**b) per time log**
+
+```{r}
+Vg2 <- Variogram(fm9.2, form = ~YearsFromV1|subjid)
+plot(Vg2, smooth = FALSE, xlab = "Time Lag") #fig12.1b
+```
+
+#### R12.2: Model M12.1 with a compund symmetry correlation structure
+
+**a) fitting model M12.1**
+
+```{r}
+lm1.form <- formula(sbp ~ visit.f + sex.f + visit.f:sex.f)
+fm12.1 <- gls(lm1.form, weights = varIdent(form = ~YearsFromV1), correlation = corCompSymm(form = ~1|subjid), data = longway_com, na.action = na.omit)
+```
+
+**b) 95%ci for the variance covariance parameter**
+
+```{r}
+intervals(fm12.1, which = "var-cov")
+```
+
+# R12.3: Estimated variance-covariance structure of the fitted model M12.1
+
+**a) Marginal var-cov structure**
+
+```{r}
+fm12.1vcov <- getVarCov(fm12.1, individual = "2")
+nms <- c("Visit 1", "Visit 2", "Visit 3")
+dnms <- list(nms, nms)
+dimnames(fm12.1vcov) <- dnms
+print(fm12.1vcov)
+print(cov2cor(fm12.1vcov), corr = TRUE, stdevs = FALSE)
+```
+
+**b) Test of independence vs compound symmetry correlation structure**
+
+```{r}
+fm12.1ind <- update(fm12.1, correlation = NULL)
+anova(fm12.1ind, fm12.1)
+```
+
+#### R12.4 Model M12.2 with an AR(1) correlation structure
+
+**a) Fitting model M12.2**
+
+```{r}
+fm12.2 <- update(fm12.1, correlation = corAR1(form = ~visit|subjid), data = longway_com)
+```
+
+**b) 95% CI**
+
+```{r}
+intervals(fm12.2, which = "var-cov")
+```
+
+#### R12.5 Estimated variance-covariance structure of the fitted model M12.2 with an AR(1) correlation structure
+
+**a) The marginal variance-covariance structure**
+
+```{r}
+fm12.2vcov <- getVarCov(fm12.2, individual = "2")
+dimnames(fm12.2vcov) <- dnms
+fm12.2vcov
+
+fm12.2cor <- cov2cor(fm12.2vcov)
+print(fm12.2cor, digits = 2, corr = TRUE, stdevs = FALSE)
+```
+
+**b) Compound-symmetry vs autoregressive correlation (nonnested models)**
+
+```{r}
+anova(fm12.1, fm12.2)
+```
+
+#### R12.6 Model M12.3 with a general correlational structure
+
+**a) Fitting model M12.3**
+
+```{r}
+fm12.3 <- update(fm12.2, correlation = corSymm(form = ~visit|subjid), data = longway_com)
+```
+
+**b) 95% CIs for variance-covariance parameters**
+
+```{r}
+intervals(fm12.3, which = "var-cov")
+```
+
+#### R12.7 Estimated variance-covariance structure of the fitted model M12.3 with a general variance-covariance structure
+
+```{r}
+fm12.3vcov <- getVarCov(fm12.3, individual = "2")
+dimnames(fm12.3vcov) <- dnms
+fm12.3vcov
+
+fm12.3cor <- cov2cor(fm12.3vcov)
+print(fm12.3cor, corr = TRUE, stdevs = FALSE)
+```
+
+#### R12.8 Tests of hypotheses about the variance-covariance parameters of model M12.3
+
+**a) Autoregressive of order 1 vs. a general correlation structure**
+
+```{r}
+anova(fm12.2, fm12.3)
+```
+
+**b) Power-of-time variance function vs. timepoint-specific variances**
+
+```{r}
+fmA.vc <- update(fm12.3, weights = varIdent(form = ~1|visit.f))
+anova(fm12.3, fmA.vc)
+```
+
+#### R12.9 Residual plots for model M12.3
+
+**a) Plots (and boxplots) of raw residuals**
+
+```{r}
+panel.bwxplot0 <- function(x, y, subscripts, ...)
+{
+  panel.grid(h = -1)
+  panel.stripplot(x, y, col = "grey", ...)
+  panel.bwplot(x, y, pch = "|", ...)
+}
+
+bwplot(resid(fm12.3) ~ visit.f | sex.f, panel = panel.bwxplot0, ylab = "Residuals", data = longway_com)
+```
+
+**b) Plots of Pearson residuals vs fitted values**
+
+```{r}
+plot(fm12.3)
+plot(fm12.3, resid(., type = "pearson") ~ fitted(.) | visit.f)
+
+stdres.plot <- plot(fm12.3, resid(., type = "pearson") ~ jitter(YearsFromV1) | sex.f, id = .01, adj = c(-.3, .5), grid = FALSE)
+
+plot(update(stdres.plot, grid = "h"))
+```
+
+**c) Plots (and boxplots) of normalized residuals**
+
+```{r}
+bwplot(resid(fm12.3, type = "normalized") ~ visit.f | sex.f, panel = panel.bwxplot0, data = longway_com)
+
+qqnorm(fm12.3, ~resid(., type = "normalized") | visit.f)
+```
+
+#### R12.10 Sequential F-tests for fixed effects of model M12.3
+
+```{r}
+anova(update(fm12.3, method = "ML"))
+```
+
+#### R12.11 Likelihood ratio and sequential F-tests of hypotheses about the fixed effects for models M12.3a, M12.4, and M12.5
+
+**a) Models needed for LR test**
+
+```{r}
+lm1a.form <- formula(sbp ~ visit.f + sex.f + visit.f:sex.f)
+fm12.3a <- update(fm12.3, lm1a.form, method = "ML", data = longway_com)
+
+lm2.form <- formula(sbp ~ YearsFromV1 + sex.f + sex.f:YearsFromV1)
+fm12.4 <- update(fm12.3, lm2.form, method = "ML", data = longway_com)
+
+lm3.form <- update(lm2.form, . ~ . - sex.f:YearsFromV1)
+fm12.5 <- update(fm12.3, lm3.form, method = "ML", data = longway_com)
+```
+
+**b) LR test for the mean linear time trend and interaction term**
+
+```{r}
+anova(fm12.3a, fm12.4, fm12.5)
+```
+
+**c) Sequential-approach F-tests for terms in model M12.5**
+
+```{r}
+anova(fm12.5)
+```
+
+#### The estimated variance-covariance and correlation matrices for the model M12.5
+
+```{r}
+fm12.5vcov <- getVarCov(fm12.5, individual = "2")
+dimnames(fm12.5vcov) <- dnms
+fm12.5vcov
+
+fm12.5cor <- cov2cor(fm12.5vcov)
+print(fm12.5cor, corr = TRUE, stdevs = FALSE)
+```

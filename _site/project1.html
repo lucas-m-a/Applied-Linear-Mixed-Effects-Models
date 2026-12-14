@@ -1,0 +1,2308 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.4.550">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Lucas Alderfer">
+
+<title>Applied-Linear-Mixed-Effects-Models</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<script src="site_libs/quarto-html/quarto.js"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap.min.css" rel="stylesheet" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN") {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="nav-fixed">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="./index.html">
+    <span class="navbar-title">Applied-Linear-Mixed-Effects-Models</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="./index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link active" href="./project1.html" aria-current="page"> 
+<span class="menu-text">Project 1</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./project2.html"> 
+<span class="menu-text">Project 2</span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="./about.qmd"> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+          <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#modeling-objectives" id="toc-modeling-objectives" class="nav-link active" data-scroll-target="#modeling-objectives">1. Modeling Objectives</a></li>
+  <li><a href="#data-preparation" id="toc-data-preparation" class="nav-link" data-scroll-target="#data-preparation">2. Data Preparation</a>
+  <ul class="collapse">
+  <li><a href="#data-cleaning-and-merging" id="toc-data-cleaning-and-merging" class="nav-link" data-scroll-target="#data-cleaning-and-merging">Data Cleaning and Merging</a></li>
+  </ul></li>
+  <li><a href="#exploratory-data-analysis" id="toc-exploratory-data-analysis" class="nav-link" data-scroll-target="#exploratory-data-analysis">3. Exploratory Data Analysis</a>
+  <ul class="collapse">
+  <li><a href="#sbp-trajectories" id="toc-sbp-trajectories" class="nav-link" data-scroll-target="#sbp-trajectories">SBP Trajectories</a></li>
+  <li><a href="#distribution-of-subjects-across-visits" id="toc-distribution-of-subjects-across-visits" class="nav-link" data-scroll-target="#distribution-of-subjects-across-visits">Distribution of Subjects Across Visits</a></li>
+  <li><a href="#descriptive-statistics-of-sbp" id="toc-descriptive-statistics-of-sbp" class="nav-link" data-scroll-target="#descriptive-statistics-of-sbp">Descriptive Statistics of SBP</a></li>
+  <li><a href="#distribution-of-sbp-by-visit-and-sex" id="toc-distribution-of-sbp-by-visit-and-sex" class="nav-link" data-scroll-target="#distribution-of-sbp-by-visit-and-sex">Distribution of SBP by Visit and Sex</a></li>
+  <li><a href="#missing-sbp-measurements" id="toc-missing-sbp-measurements" class="nav-link" data-scroll-target="#missing-sbp-measurements">Missing SBP Measurements</a></li>
+  </ul></li>
+  <li><a href="#initial-linear-regression-models" id="toc-initial-linear-regression-models" class="nav-link" data-scroll-target="#initial-linear-regression-models">4. Initial Linear Regression Models</a>
+  <ul class="collapse">
+  <li><a href="#initial-linear-model-lm1" id="toc-initial-linear-model-lm1" class="nav-link" data-scroll-target="#initial-linear-model-lm1">Initial Linear Model (lm1)</a></li>
+  <li><a href="#initial-model-diagnostics" id="toc-initial-model-diagnostics" class="nav-link" data-scroll-target="#initial-model-diagnostics">Initial Model Diagnostics</a></li>
+  <li><a href="#adjust-linear-model-lm2" id="toc-adjust-linear-model-lm2" class="nav-link" data-scroll-target="#adjust-linear-model-lm2">Adjust Linear Model (lm2)</a></li>
+  <li><a href="#comparison-of-initial-and-adjusted-models" id="toc-comparison-of-initial-and-adjusted-models" class="nav-link" data-scroll-target="#comparison-of-initial-and-adjusted-models">Comparison of Initial and Adjusted Models</a></li>
+  <li><a href="#adjusted-model-diagnostics" id="toc-adjusted-model-diagnostics" class="nav-link" data-scroll-target="#adjusted-model-diagnostics">Adjusted Model Diagnostics</a></li>
+  </ul></li>
+  <li><a href="#modeling-heterogeneous-variance" id="toc-modeling-heterogeneous-variance" class="nav-link" data-scroll-target="#modeling-heterogeneous-variance">5. Modeling Heterogeneous Variance</a>
+  <ul class="collapse">
+  <li><a href="#timepoint-specific-variaance-model-m9.1" id="toc-timepoint-specific-variaance-model-m9.1" class="nav-link" data-scroll-target="#timepoint-specific-variaance-model-m9.1">Timepoint Specific Variaance Model (M9.1)</a></li>
+  <li><a href="#homogeneous-versus-heterogeneous-variance" id="toc-homogeneous-versus-heterogeneous-variance" class="nav-link" data-scroll-target="#homogeneous-versus-heterogeneous-variance">Homogeneous versus Heterogeneous Variance</a></li>
+  <li><a href="#alternative-variance-functions" id="toc-alternative-variance-functions" class="nav-link" data-scroll-target="#alternative-variance-functions">Alternative Variance Functions</a></li>
+  <li><a href="#comparison-of-alternative-variance-structures" id="toc-comparison-of-alternative-variance-structures" class="nav-link" data-scroll-target="#comparison-of-alternative-variance-structures">Comparison of Alternative Variance Structures</a>
+  <ul class="collapse">
+  <li><a href="#power-of-the-mean" id="toc-power-of-the-mean" class="nav-link" data-scroll-target="#power-of-the-mean">Power of the Mean</a></li>
+  <li><a href="#aic-comparison-of-variance-models" id="toc-aic-comparison-of-variance-models" class="nav-link" data-scroll-target="#aic-comparison-of-variance-models">AIC Comparison of Variance Models</a></li>
+  </ul></li>
+  <li><a href="#residual-diagnostics-for-m9.3" id="toc-residual-diagnostics-for-m9.3" class="nav-link" data-scroll-target="#residual-diagnostics-for-m9.3">Residual Diagnostics for M9.3</a></li>
+  </ul></li>
+  <li><a href="#modeling-within-subject-correlation" id="toc-modeling-within-subject-correlation" class="nav-link" data-scroll-target="#modeling-within-subject-correlation">6. Modeling Within Subject Correlation</a>
+  <ul class="collapse">
+  <li><a href="#empirical-semivariograms" id="toc-empirical-semivariograms" class="nav-link" data-scroll-target="#empirical-semivariograms">Empirical Semivariograms</a></li>
+  <li><a href="#compound-symmetry-correlation-model-m12.1" id="toc-compound-symmetry-correlation-model-m12.1" class="nav-link" data-scroll-target="#compound-symmetry-correlation-model-m12.1">Compound Symmetry Correlation Model (M12.1)</a>
+  <ul class="collapse">
+  <li><a href="#model-fitting" id="toc-model-fitting" class="nav-link" data-scroll-target="#model-fitting">Model Fitting</a></li>
+  <li><a href="#confidence-intervals-for-correlation-parameters" id="toc-confidence-intervals-for-correlation-parameters" class="nav-link" data-scroll-target="#confidence-intervals-for-correlation-parameters">Confidence Intervals for Correlation Parameters</a></li>
+  <li><a href="#estimated-marginal-variance-covariance-structure" id="toc-estimated-marginal-variance-covariance-structure" class="nav-link" data-scroll-target="#estimated-marginal-variance-covariance-structure">Estimated Marginal Variance-Covariance Structure</a></li>
+  <li><a href="#independence-versus-compound-symmetry" id="toc-independence-versus-compound-symmetry" class="nav-link" data-scroll-target="#independence-versus-compound-symmetry">Independence Versus Compound Symmetry</a></li>
+  </ul></li>
+  <li><a href="#ar1-correlation-model-m12.2" id="toc-ar1-correlation-model-m12.2" class="nav-link" data-scroll-target="#ar1-correlation-model-m12.2">AR(1) Correlation Model (M12.2)</a>
+  <ul class="collapse">
+  <li><a href="#model-fitting-1" id="toc-model-fitting-1" class="nav-link" data-scroll-target="#model-fitting-1">Model Fitting</a></li>
+  <li><a href="#confidence-intervals-for-correlation-parameters-1" id="toc-confidence-intervals-for-correlation-parameters-1" class="nav-link" data-scroll-target="#confidence-intervals-for-correlation-parameters-1">Confidence Intervals for Correlation Parameters</a></li>
+  <li><a href="#estimated-marginal-variance-covariance-structure-1" id="toc-estimated-marginal-variance-covariance-structure-1" class="nav-link" data-scroll-target="#estimated-marginal-variance-covariance-structure-1">Estimated Marginal Variance-Covariance Structure</a></li>
+  <li><a href="#compound-symmetry-versus-autoregressive-correlation-nonnested-models" id="toc-compound-symmetry-versus-autoregressive-correlation-nonnested-models" class="nav-link" data-scroll-target="#compound-symmetry-versus-autoregressive-correlation-nonnested-models">Compound-Symmetry versus Autoregressive correlation (nonnested models)</a></li>
+  </ul></li>
+  <li><a href="#general-correlation-model-m12.3" id="toc-general-correlation-model-m12.3" class="nav-link" data-scroll-target="#general-correlation-model-m12.3">General Correlation Model (M12.3)</a>
+  <ul class="collapse">
+  <li><a href="#model-fitting-and-aic" id="toc-model-fitting-and-aic" class="nav-link" data-scroll-target="#model-fitting-and-aic">Model Fitting and AIC</a></li>
+  <li><a href="#confidence-intervals-for-correlation-parameters-2" id="toc-confidence-intervals-for-correlation-parameters-2" class="nav-link" data-scroll-target="#confidence-intervals-for-correlation-parameters-2">Confidence Intervals for Correlation Parameters</a></li>
+  <li><a href="#estimated-marginal-variance-covariance-structure-2" id="toc-estimated-marginal-variance-covariance-structure-2" class="nav-link" data-scroll-target="#estimated-marginal-variance-covariance-structure-2">Estimated Marginal Variance-Covariance Structure</a></li>
+  </ul></li>
+  <li><a href="#comparison-of-correlation-structures" id="toc-comparison-of-correlation-structures" class="nav-link" data-scroll-target="#comparison-of-correlation-structures">Comparison of Correlation Structures</a>
+  <ul class="collapse">
+  <li><a href="#ar1-versus-general-correlation-structure" id="toc-ar1-versus-general-correlation-structure" class="nav-link" data-scroll-target="#ar1-versus-general-correlation-structure">AR(1) versus General Correlation Structure</a></li>
+  <li><a href="#power-of-time-versus-timpoint-specific-variance" id="toc-power-of-time-versus-timpoint-specific-variance" class="nav-link" data-scroll-target="#power-of-time-versus-timpoint-specific-variance">Power of Time versus Timpoint Specific Variance</a></li>
+  </ul></li>
+  </ul></li>
+  <li><a href="#model-diagnostics-and-fixed-effects" id="toc-model-diagnostics-and-fixed-effects" class="nav-link" data-scroll-target="#model-diagnostics-and-fixed-effects">7. Model Diagnostics and Fixed Effects</a>
+  <ul class="collapse">
+  <li><a href="#residual-diagnostics" id="toc-residual-diagnostics" class="nav-link" data-scroll-target="#residual-diagnostics">Residual Diagnostics</a>
+  <ul class="collapse">
+  <li><a href="#raw-residuals" id="toc-raw-residuals" class="nav-link" data-scroll-target="#raw-residuals">Raw Residuals</a></li>
+  <li><a href="#pearson-residuals" id="toc-pearson-residuals" class="nav-link" data-scroll-target="#pearson-residuals">Pearson Residuals</a></li>
+  <li><a href="#normalized-residuals" id="toc-normalized-residuals" class="nav-link" data-scroll-target="#normalized-residuals">Normalized Residuals</a></li>
+  </ul></li>
+  <li><a href="#sequential-f-tests-for-fixed-effects" id="toc-sequential-f-tests-for-fixed-effects" class="nav-link" data-scroll-target="#sequential-f-tests-for-fixed-effects">Sequential F-Tests for Fixed Effects</a></li>
+  <li><a href="#comparison-of-fixed-effect-structures" id="toc-comparison-of-fixed-effect-structures" class="nav-link" data-scroll-target="#comparison-of-fixed-effect-structures">Comparison of Fixed-Effect Structures</a>
+  <ul class="collapse">
+  <li><a href="#model-specifications" id="toc-model-specifications" class="nav-link" data-scroll-target="#model-specifications">Model Specifications</a></li>
+  <li><a href="#likelihood-ratio-test-for-the-time-by-sex-interaction" id="toc-likelihood-ratio-test-for-the-time-by-sex-interaction" class="nav-link" data-scroll-target="#likelihood-ratio-test-for-the-time-by-sex-interaction">Likelihood Ratio Test for the Time by Sex interaction</a></li>
+  <li><a href="#sequential-f-tests-for-the-simplified-mean-model" id="toc-sequential-f-tests-for-the-simplified-mean-model" class="nav-link" data-scroll-target="#sequential-f-tests-for-the-simplified-mean-model">Sequential F-Tests for the Simplified Mean Model</a></li>
+  </ul></li>
+  <li><a href="#model-variance-covariance-structure" id="toc-model-variance-covariance-structure" class="nav-link" data-scroll-target="#model-variance-covariance-structure">Model Variance-Covariance Structure</a></li>
+  </ul></li>
+  <li><a href="#final-model-and-results" id="toc-final-model-and-results" class="nav-link" data-scroll-target="#final-model-and-results">8. Final Model and Results</a>
+  <ul class="collapse">
+  <li><a href="#model-selection-summary" id="toc-model-selection-summary" class="nav-link" data-scroll-target="#model-selection-summary">Model Selection Summary</a></li>
+  <li><a href="#interpretation-of-fixed-effects" id="toc-interpretation-of-fixed-effects" class="nav-link" data-scroll-target="#interpretation-of-fixed-effects">Interpretation of Fixed Effects</a></li>
+  <li><a href="#interpretation-of-variance-covariance-structure" id="toc-interpretation-of-variance-covariance-structure" class="nav-link" data-scroll-target="#interpretation-of-variance-covariance-structure">Interpretation of Variance-Covariance Structure</a></li>
+  <li><a href="#overall-findings" id="toc-overall-findings" class="nav-link" data-scroll-target="#overall-findings">Overall Findings</a></li>
+  </ul></li>
+  <li><a href="#conclusion" id="toc-conclusion" class="nav-link" data-scroll-target="#conclusion">9. Conclusion</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Applied-Linear-Mixed-Effects-Models</h1>
+<p class="subtitle lead">Project 1</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Lucas Alderfer </p>
+          </div>
+  </div>
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="modeling-objectives" class="level1">
+<h1>1. Modeling Objectives</h1>
+<p>The primary objective of this project is to examine the longitudinal changes in systolic blood pressure (SBP) from the Jackson Heart Study data and determine whether these changes differ between female and male patients. The main focuses will be assessing differences in means, differences between sexes, assessing whether measures by visits are correlated, and deciding which correlation structure and combination of assessed measures provides the most informative model.</p>
+</section>
+<section id="data-preparation" class="level1">
+<h1>2. Data Preparation</h1>
+<section id="data-cleaning-and-merging" class="level2">
+<h2 class="anchored" data-anchor-id="data-cleaning-and-merging">Data Cleaning and Merging</h2>
+<p>Categorical variables diabetes status and dialysis history were examined and appropriately converted into factors with consistent labeling between the three analysis datasets. The three datasets correspond to each visit, and were combined to into a single longitudinal dataset. The datasets were stacked into a long dataset containing the repeated measures for each subject. The combined data was then assessed to verify the number of visits completed by each subject and that there were no duplicate entries for visits or subjects. Variables common to all three datasets were then kept to create a consistent dataset for analysis. A modeling dataset was extrapolated by converting visit and sex into factors and removing observations with missing values in any required modeling variables.</p>
+</section>
+</section>
+<section id="exploratory-data-analysis" class="level1">
+<h1>3. Exploratory Data Analysis</h1>
+<section id="sbp-trajectories" class="level2">
+<h2 class="anchored" data-anchor-id="sbp-trajectories">SBP Trajectories</h2>
+<p>Separate plots are created for females and males to examine potential differences in longitudinal patterns for indivual SBP trajectories.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="project1_files/figure-html/xyplots-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="project1_files/figure-html/xyplots-2.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="distribution-of-subjects-across-visits" class="level2">
+<h2 class="anchored" data-anchor-id="distribution-of-subjects-across-visits">Distribution of Subjects Across Visits</h2>
+<p>The number of subjects contributing observations at each visit was examined to ensure data completeness. Visit patters and the distribution of subjects by sex were also assessed and summarized.</p>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    1   1-2 1-2-3   1-3   2-3 
+    8    25  2575    37     8 </code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Female   Male 
+  4957   2916 </code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>   
+    Female Male
+  1   1669  976
+  2   1639  969
+  3   1649  971</code></pre>
+</div>
+</div>
+</section>
+<section id="descriptive-statistics-of-sbp" class="level2">
+<h2 class="anchored" data-anchor-id="descriptive-statistics-of-sbp">Descriptive Statistics of SBP</h2>
+<p>Descriptive statistics including sample size, mean, standard deviation, and median SBP were calculated by sex and time since the first visit.</p>
+<div class="cell">
+<div class="cell-output-display">
+<table class="table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: right;">YearsFromV1</th>
+<th style="text-align: left;">sex</th>
+<th style="text-align: right;">n</th>
+<th style="text-align: right;">mean_sbp</th>
+<th style="text-align: right;">sd_sbp</th>
+<th style="text-align: right;">median_sbp</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0</td>
+<td style="text-align: left;">Female</td>
+<td style="text-align: right;">1672</td>
+<td style="text-align: right;">125.2695</td>
+<td style="text-align: right;">15.47267</td>
+<td style="text-align: right;">123.83</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">0</td>
+<td style="text-align: left;">Male</td>
+<td style="text-align: right;">977</td>
+<td style="text-align: right;">127.5444</td>
+<td style="text-align: right;">15.67067</td>
+<td style="text-align: right;">125.66</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">4</td>
+<td style="text-align: left;">Female</td>
+<td style="text-align: right;">763</td>
+<td style="text-align: right;">126.8369</td>
+<td style="text-align: right;">19.12146</td>
+<td style="text-align: right;">123.00</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">4</td>
+<td style="text-align: left;">Male</td>
+<td style="text-align: right;">452</td>
+<td style="text-align: right;">126.3473</td>
+<td style="text-align: right;">15.68049</td>
+<td style="text-align: right;">125.00</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">5</td>
+<td style="text-align: left;">Female</td>
+<td style="text-align: right;">756</td>
+<td style="text-align: right;">127.1303</td>
+<td style="text-align: right;">18.58274</td>
+<td style="text-align: right;">125.66</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">5</td>
+<td style="text-align: left;">Male</td>
+<td style="text-align: right;">455</td>
+<td style="text-align: right;">127.1752</td>
+<td style="text-align: right;">16.43550</td>
+<td style="text-align: right;">125.00</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">6</td>
+<td style="text-align: left;">Female</td>
+<td style="text-align: right;">124</td>
+<td style="text-align: right;">127.2740</td>
+<td style="text-align: right;">20.99309</td>
+<td style="text-align: right;">124.00</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">6</td>
+<td style="text-align: left;">Male</td>
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">125.8762</td>
+<td style="text-align: right;">18.06213</td>
+<td style="text-align: right;">122.50</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">7</td>
+<td style="text-align: left;">Female</td>
+<td style="text-align: right;">569</td>
+<td style="text-align: right;">127.3234</td>
+<td style="text-align: right;">19.10057</td>
+<td style="text-align: right;">125.00</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">7</td>
+<td style="text-align: left;">Male</td>
+<td style="text-align: right;">359</td>
+<td style="text-align: right;">127.7465</td>
+<td style="text-align: right;">15.27677</td>
+<td style="text-align: right;">126.00</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">8</td>
+<td style="text-align: left;">Female</td>
+<td style="text-align: right;">794</td>
+<td style="text-align: right;">126.3564</td>
+<td style="text-align: right;">19.17465</td>
+<td style="text-align: right;">124.00</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">8</td>
+<td style="text-align: left;">Male</td>
+<td style="text-align: right;">464</td>
+<td style="text-align: right;">127.8211</td>
+<td style="text-align: right;">17.62203</td>
+<td style="text-align: right;">127.00</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">9</td>
+<td style="text-align: left;">Female</td>
+<td style="text-align: right;">236</td>
+<td style="text-align: right;">128.0085</td>
+<td style="text-align: right;">20.21985</td>
+<td style="text-align: right;">126.00</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">9</td>
+<td style="text-align: left;">Male</td>
+<td style="text-align: right;">120</td>
+<td style="text-align: right;">129.8000</td>
+<td style="text-align: right;">18.29524</td>
+<td style="text-align: right;">125.00</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">10</td>
+<td style="text-align: left;">Female</td>
+<td style="text-align: right;">81</td>
+<td style="text-align: right;">124.9753</td>
+<td style="text-align: right;">21.94309</td>
+<td style="text-align: right;">122.00</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">10</td>
+<td style="text-align: left;">Male</td>
+<td style="text-align: right;">42</td>
+<td style="text-align: right;">129.9286</td>
+<td style="text-align: right;">17.31402</td>
+<td style="text-align: right;">128.50</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">11</td>
+<td style="text-align: left;">Female</td>
+<td style="text-align: right;">19</td>
+<td style="text-align: right;">140.0000</td>
+<td style="text-align: right;">20.57237</td>
+<td style="text-align: right;">143.00</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">11</td>
+<td style="text-align: left;">Male</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">143.4286</td>
+<td style="text-align: right;">31.49528</td>
+<td style="text-align: right;">132.00</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section id="distribution-of-sbp-by-visit-and-sex" class="level2">
+<h2 class="anchored" data-anchor-id="distribution-of-sbp-by-visit-and-sex">Distribution of SBP by Visit and Sex</h2>
+<p>Boxplots were created to compare the distribution of SBP across visits and between sexes. Females had a slight increase in maximum range over the three visits while males appear to remain more level. Visit two had a higher upper whisker than visits one and three for both sexes. Males appear to have slightly more grouped whiskers than females.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="project1_files/figure-html/bwsbppervisitbysex-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="missing-sbp-measurements" class="level2">
+<h2 class="anchored" data-anchor-id="missing-sbp-measurements">Missing SBP Measurements</h2>
+<p>Missing SBP measurements were summarized by visit and sex to examine missingness throughout the repeated measures. Only 9 Measures total were missing and no single group had a disproportionate amount of missing values.</p>
+<div class="cell">
+<div class="cell-output-display">
+<table class="table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: right;">visit</th>
+<th style="text-align: left;">sex</th>
+<th style="text-align: right;">total</th>
+<th style="text-align: right;">missing</th>
+<th style="text-align: right;">percent_missing</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">1</td>
+<td style="text-align: left;">Female</td>
+<td style="text-align: right;">1673</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0.06</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1</td>
+<td style="text-align: left;">Male</td>
+<td style="text-align: right;">980</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">0.31</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">2</td>
+<td style="text-align: left;">Female</td>
+<td style="text-align: right;">1673</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0.12</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">2</td>
+<td style="text-align: left;">Male</td>
+<td style="text-align: right;">980</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.00</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">3</td>
+<td style="text-align: left;">Female</td>
+<td style="text-align: right;">1673</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0.12</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">3</td>
+<td style="text-align: left;">Male</td>
+<td style="text-align: right;">980</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0.10</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+</section>
+<section id="initial-linear-regression-models" class="level1">
+<h1>4. Initial Linear Regression Models</h1>
+<p>The baseline modeling approach examines the relationship between SBP, time, and sex using an OLS regression. These models address whether SBP changes over time and whether average SBP differs by sex, and whether the time trend is different between female and male subjects.</p>
+<section id="initial-linear-model-lm1" class="level2">
+<h2 class="anchored" data-anchor-id="initial-linear-model-lm1">Initial Linear Model (lm1)</h2>
+<p>The first model includes time, sex, and their interaction. The interaction evaluates whetherr the association between time and SBP differs by sex.</p>
+<div class="cell">
+<div class="cell-output-display">
+<table class="table table-sm table-striped small">
+<caption>Summary for lm1</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">term</th>
+<th style="text-align: right;">estimate</th>
+<th style="text-align: right;">std.error</th>
+<th style="text-align: right;">statistic</th>
+<th style="text-align: right;">p.value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">(Intercept)</td>
+<td style="text-align: right;">125.446</td>
+<td style="text-align: right;">0.396</td>
+<td style="text-align: right;">316.547</td>
+<td style="text-align: right;">0.000</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">YearsFromV1</td>
+<td style="text-align: right;">0.210</td>
+<td style="text-align: right;">0.074</td>
+<td style="text-align: right;">2.829</td>
+<td style="text-align: right;">0.005</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">sexMale</td>
+<td style="text-align: right;">1.647</td>
+<td style="text-align: right;">0.653</td>
+<td style="text-align: right;">2.523</td>
+<td style="text-align: right;">0.012</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">YearsFromV1:sexMale</td>
+<td style="text-align: right;">-0.116</td>
+<td style="text-align: right;">0.123</td>
+<td style="text-align: right;">-0.948</td>
+<td style="text-align: right;">0.343</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="cell-output-display">
+<table class="table table-sm table-striped small">
+<caption>Model Matrix lm1</caption>
+<thead>
+<tr class="header">
+<th style="text-align: right;">(Intercept)</th>
+<th style="text-align: right;">YearsFromV1</th>
+<th style="text-align: right;">sexMale</th>
+<th style="text-align: right;">YearsFromV1:sexMale</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">8</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="cell-output-display">
+<table class="table table-sm table-striped small">
+<caption>ANOVA for lm1</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: right;">Df</th>
+<th style="text-align: right;">Sum Sq</th>
+<th style="text-align: right;">Mean Sq</th>
+<th style="text-align: right;">F value</th>
+<th style="text-align: right;">Pr(&gt;F)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">YearsFromV1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">2408.961</td>
+<td style="text-align: right;">2408.961</td>
+<td style="text-align: right;">7.973</td>
+<td style="text-align: right;">0.005</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">sex</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">2480.695</td>
+<td style="text-align: right;">2480.695</td>
+<td style="text-align: right;">8.211</td>
+<td style="text-align: right;">0.004</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">YearsFromV1:sex</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">271.570</td>
+<td style="text-align: right;">271.570</td>
+<td style="text-align: right;">0.899</td>
+<td style="text-align: right;">0.343</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Residuals</td>
+<td style="text-align: right;">7869</td>
+<td style="text-align: right;">2377433.419</td>
+<td style="text-align: right;">302.126</td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: right;">NA</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section id="initial-model-diagnostics" class="level2">
+<h2 class="anchored" data-anchor-id="initial-model-diagnostics">Initial Model Diagnostics</h2>
+<p>Residual versus fitted plots and normal Q-Q plots were examined to evaluate assumptions of the initial linear regression model. Residuals were evenly spread throughout their vertical groupings due to the structuring of thee data. QQ plot shows slight variation in upper tail but no strong normality assumption violations.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="project1_files/figure-html/lm1residnorm-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="project1_files/figure-html/lm1residnorm-2.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="adjust-linear-model-lm2" class="level2">
+<h2 class="anchored" data-anchor-id="adjust-linear-model-lm2">Adjust Linear Model (lm2)</h2>
+<p>A second linear regression model was fitted by including hypertension, age, and BMI in addition to the variables in the initial model. This model examines the relationship the same as the initial but while accounting for the additional covariates.</p>
+<div class="cell">
+<div class="cell-output-display">
+<table class="table table-sm table-striped small">
+<caption>Summary for lm2</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">term</th>
+<th style="text-align: right;">estimate</th>
+<th style="text-align: right;">std.error</th>
+<th style="text-align: right;">statistic</th>
+<th style="text-align: right;">p.value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">(Intercept)</td>
+<td style="text-align: right;">103.835</td>
+<td style="text-align: right;">1.397</td>
+<td style="text-align: right;">74.331</td>
+<td style="text-align: right;">0.000</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">YearsFromV1</td>
+<td style="text-align: right;">-0.314</td>
+<td style="text-align: right;">0.070</td>
+<td style="text-align: right;">-4.495</td>
+<td style="text-align: right;">0.000</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">sexMale</td>
+<td style="text-align: right;">2.779</td>
+<td style="text-align: right;">0.606</td>
+<td style="text-align: right;">4.586</td>
+<td style="text-align: right;">0.000</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">HTNYes</td>
+<td style="text-align: right;">10.669</td>
+<td style="text-align: right;">0.419</td>
+<td style="text-align: right;">25.466</td>
+<td style="text-align: right;">0.000</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">age</td>
+<td style="text-align: right;">0.273</td>
+<td style="text-align: right;">0.017</td>
+<td style="text-align: right;">16.087</td>
+<td style="text-align: right;">0.000</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">BMI</td>
+<td style="text-align: right;">0.018</td>
+<td style="text-align: right;">0.027</td>
+<td style="text-align: right;">0.661</td>
+<td style="text-align: right;">0.509</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">YearsFromV1:sexMale</td>
+<td style="text-align: right;">-0.124</td>
+<td style="text-align: right;">0.113</td>
+<td style="text-align: right;">-1.099</td>
+<td style="text-align: right;">0.272</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section id="comparison-of-initial-and-adjusted-models" class="level2">
+<h2 class="anchored" data-anchor-id="comparison-of-initial-and-adjusted-models">Comparison of Initial and Adjusted Models</h2>
+<p>The initial and adjusted models were compared using a nested model F test to determine whether including the additional covariates improved fit.</p>
+<div class="cell">
+<div class="cell-output-display">
+<table class="table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: right;">nobs.lm1.</th>
+<th style="text-align: right;">nobs.lm2.</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">7873</td>
+<td style="text-align: right;">7873</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="cell-output-display">
+<table class="table table-sm table-striped small">
+<caption>Two way anova for lm1 and lm2</caption>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Res.Df</th>
+<th style="text-align: right;">RSS</th>
+<th style="text-align: right;">Df</th>
+<th style="text-align: right;">Sum of Sq</th>
+<th style="text-align: right;">F</th>
+<th style="text-align: right;">Pr(&gt;F)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">7869</td>
+<td style="text-align: right;">2377433</td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: right;">NA</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">7866</td>
+<td style="text-align: right;">2006260</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">371173.6</td>
+<td style="text-align: right;">485.09</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<ul>
+<li><span class="math inline">\(H_0:\)</span> Additional terms do not improve model performance.</li>
+<li><span class="math inline">\(H_1:\)</span> Additional terms in lm2 significantly improve the model.
+<ul>
+<li><span class="math inline">\(F = 485.09\)</span></li>
+<li><span class="math inline">\(p \approx 0\)</span></li>
+</ul></li>
+</ul>
+<p>There is sufficient evidence to reject the null hypothesis. This suggest the additional parameters improve the model significantly. RSS also indicates lm2 explains more variation in the response.</p>
+</section>
+<section id="adjusted-model-diagnostics" class="level2">
+<h2 class="anchored" data-anchor-id="adjusted-model-diagnostics">Adjusted Model Diagnostics</h2>
+<p>Residual plots and normal Q-Q plots were examined to assess adjusted model adequacy.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="project1_files/figure-html/lm2resid-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="project1_files/figure-html/lm2resid-2.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Residuals no longer show vertical groupings but still have a slight bimodal distribution. Q-Q plot retains some skew in the upper tail but less than the initial model and does not violate normality assumptions.</p>
+</section>
+</section>
+<section id="modeling-heterogeneous-variance" class="level1">
+<h1>5. Modeling Heterogeneous Variance</h1>
+<p>The initial linear regression models assume constant residual variance, however repeated measurements may exhibit different levels of variability across visits or between sexes. This section will evaluate alternative variance structures to determine whether allowing heterogeneous variance improves model fit.</p>
+<section id="timepoint-specific-variaance-model-m9.1" class="level2">
+<h2 class="anchored" data-anchor-id="timepoint-specific-variaance-model-m9.1">Timepoint Specific Variaance Model (M9.1)</h2>
+<p>Model M9.1 uses the same general form as our simpler lm1 model,</p>
+<p><span class="math display">\[SBP \sim Visit_{[factor]} + Sex_{[factor]} + Visit_{[factor]}:Sex_{[factor]}\]</span></p>
+<p>but adjusts variance to assess for a timepoint specific variance model.</p>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code>Generalized least squares fit by REML
+  Model: lm1.form 
+  Data: longway_model 
+       AIC     BIC    logLik
+  67222.57 67285.3 -33602.28
+
+Variance function:
+ Structure: Different standard deviations per stratum
+ Formula: ~1 | visit.f 
+ Parameter estimates:
+       1        2        3 
+1.000000 1.153062 1.193067 
+
+Coefficients:
+                       Value Std.Error  t-value p-value
+(Intercept)        125.28199 0.3804957 329.2600  0.0000
+visit.f2             1.59541 0.5837711   2.7329  0.0063
+visit.f3             1.54457 0.5944352   2.5984  0.0094
+sex.fMale            2.26156 0.6263796   3.6105  0.0003
+visit.f2:sex.fMale  -2.44206 0.9591165  -2.5462  0.0109
+visit.f3:sex.fMale  -0.88317 0.9773138  -0.9037  0.3662
+
+ Correlation: 
+                   (Intr) vst.f2 vst.f3 sx.fMl v.2:.M
+visit.f2           -0.652                            
+visit.f3           -0.640  0.417                     
+sex.fMale          -0.607  0.396  0.389              
+visit.f2:sex.fMale  0.397 -0.609 -0.254 -0.653       
+visit.f3:sex.fMale  0.389 -0.254 -0.608 -0.641  0.419
+
+Standardized residuals:
+       Min         Q1        Med         Q3        Max 
+-2.1855613 -0.7083810 -0.1188926  0.5556942  4.0945574 
+
+Residual standard error: 15.54454 
+Degrees of freedom: 7873 total; 7867 residual</code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Variance function structure of class varIdent representing
+       1        2        3 
+1.000000 1.153062 1.193067 </code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Approximate 95% confidence intervals
+
+ Variance function:
+     lower     est.    upper
+2 1.109670 1.153062 1.198151
+3 1.148467 1.193067 1.239400
+
+ Residual standard error:
+   lower     est.    upper 
+15.13105 15.54454 15.96933 </code></pre>
+</div>
+</div>
+<p>Results from model M9.1 indicate the residual variance differs across the three timepoints with greater variability in the later timepoints. The estimated standrad deviation at timepoint 2 is 1.153 times that of timepoint 1, while timepoint 3’s standard deviation is 1.193 times that of timepoint 1. Neither confidence intervals for timepoitns 2 and 3 include 1, providing evidence that the variability at those timepoints are greater than that of timepoint 1. the residual standard error is estimated to be 15.545 witha 95% CI of (15.131, 15.969).</p>
+</section>
+<section id="homogeneous-versus-heterogeneous-variance" class="level2">
+<h2 class="anchored" data-anchor-id="homogeneous-versus-heterogeneous-variance">Homogeneous versus Heterogeneous Variance</h2>
+<p>The model with timepoint specific variances was compared with a model assuming homogeneous variance using a likelihood ratio test.</p>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code>Approximate 95% confidence intervals
+
+ Coefficients:
+                         lower        est.      upper
+(Intercept)        124.4480550 125.2819892 126.115923
+visit.f2             0.4106662   1.5954116   2.780157
+visit.f3             0.3616407   1.5445723   2.727504
+sex.fMale            0.8887165   2.2615559   3.634395
+visit.f2:sex.fMale  -4.3890340  -2.4420630  -0.495092
+visit.f3:sex.fMale  -2.8284078  -0.8831741   1.062060
+
+ Residual standard error:
+   lower     est.    upper 
+17.11246 17.37981 17.65571 </code></pre>
+</div>
+<div class="cell-output-display">
+<table class="table table-sm table-striped small">
+<caption>two way anova of M6.1 and M9.1 where <span class="math inline">\(M6.1 \subset M9.1\)</span></caption>
+<colgroup>
+<col style="width: 3%">
+<col style="width: 63%">
+<col style="width: 3%">
+<col style="width: 1%">
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 5%">
+<col style="width: 3%">
+<col style="width: 4%">
+<col style="width: 4%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: left;">call</th>
+<th style="text-align: right;">Model</th>
+<th style="text-align: right;">df</th>
+<th style="text-align: right;">AIC</th>
+<th style="text-align: right;">BIC</th>
+<th style="text-align: right;">logLik</th>
+<th style="text-align: left;">Test</th>
+<th style="text-align: right;">L.Ratio</th>
+<th style="text-align: right;">p-value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">fm6.1</td>
+<td style="text-align: left;">gls(model = lm1.form, data = longway_model, na.action = na.omit)</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">67307.88</td>
+<td style="text-align: right;">67356.67</td>
+<td style="text-align: right;">-33646.94</td>
+<td style="text-align: left;"></td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: right;">NA</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">fm9.1</td>
+<td style="text-align: left;">gls(model = lm1.form, data = longway_model, weights = varIdent(form = ~1 | visit.f), na.action = na.omit)</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">67222.57</td>
+<td style="text-align: right;">67285.30</td>
+<td style="text-align: right;">-33602.28</td>
+<td style="text-align: left;">1 vs 2</td>
+<td style="text-align: right;">89.31393</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>The REML based likelihood ratio test was used to compare model M6.1, which assumes constant resiudal variance across timepoints with model M9.1 which allows residual variances to differ (homeskedacity versus heterskedacity). Model M6.1 had an AIC of 67307.88 and a LL of -33646.94 whereas M9.1 had an AIC of 67222.57 and LL of -33602.28.</p>
+<p><span class="math display">\[LR = 2(-33602.28 - (-33646.94)) = 89.32\]</span></p>
+<p>With 2 degrees of freedom the test indicates a statistically significant improvement in model fit and therefore the assumption of equal residual variances across timepoints is rejected. Model M9.1 provides a better fit to the data therefore supporting the use of timepoint specific residual variances rather than assuming homoskedacity.</p>
+</section>
+<section id="alternative-variance-functions" class="level2">
+<h2 class="anchored" data-anchor-id="alternative-variance-functions">Alternative Variance Functions</h2>
+<p>Several alternative variance structures were investigated including power of time adn power of mean variance functions. Additional models allowed the variance function to differ between sexes.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>fm9<span class="fl">.2</span> <span class="ot">&lt;-</span> <span class="fu">update</span>(fm9<span class="fl">.1</span>, <span class="at">weights =</span> <span class="fu">varPower</span>(<span class="at">form =</span> <span class="sc">~</span>visit)) <span class="co">#delta group</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>fm9<span class="fl">.3</span> <span class="ot">&lt;-</span> <span class="fu">update</span>(fm9<span class="fl">.1</span>, <span class="at">weights =</span> <span class="fu">varPower</span>(<span class="at">form =</span> <span class="sc">~</span>visit<span class="sc">|</span>sex.f)) <span class="co">#strata = treat.f -&gt; sex.f</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>fm9<span class="fl">.4</span> <span class="ot">&lt;-</span> <span class="fu">update</span>(fm9<span class="fl">.1</span>, <span class="at">weights =</span> <span class="fu">varPower</span>()) <span class="co">#delta mu group</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>fm9<span class="fl">.5</span> <span class="ot">&lt;-</span> <span class="fu">update</span>(fm9<span class="fl">.1</span>, <span class="at">weights =</span> <span class="fu">varPower</span>(<span class="at">fixed =</span> <span class="dv">1</span>)) <span class="co">#mu group</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</section>
+<section id="comparison-of-alternative-variance-structures" class="level2">
+<h2 class="anchored" data-anchor-id="comparison-of-alternative-variance-structures">Comparison of Alternative Variance Structures</h2>
+<p>The variance functions allowing a common power of time and sex specific powers of time were compare using a LR test.</p>
+<div class="cell">
+<div class="cell-output-display">
+<table class="table table-sm table-striped small">
+<caption>Likelihood-ratio test comparing M9.2 and M9.3 where <span class="math inline">\(M9.2 \subset M9.3\)</span></caption>
+<colgroup>
+<col style="width: 3%">
+<col style="width: 63%">
+<col style="width: 3%">
+<col style="width: 1%">
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 5%">
+<col style="width: 3%">
+<col style="width: 4%">
+<col style="width: 4%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: left;">call</th>
+<th style="text-align: right;">Model</th>
+<th style="text-align: right;">df</th>
+<th style="text-align: right;">AIC</th>
+<th style="text-align: right;">BIC</th>
+<th style="text-align: right;">logLik</th>
+<th style="text-align: left;">Test</th>
+<th style="text-align: right;">L.Ratio</th>
+<th style="text-align: right;">p-value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">fm9.2</td>
+<td style="text-align: left;">gls(model = lm1.form, data = longway_model, weights = varPower(form = ~visit), na.action = na.omit)</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">67223.87</td>
+<td style="text-align: right;">67279.63</td>
+<td style="text-align: right;">-33603.94</td>
+<td style="text-align: left;"></td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: right;">NA</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">fm9.3</td>
+<td style="text-align: left;">gls(model = lm1.form, data = longway_model, weights = varPower(form = ~visit | sex.f), na.action = na.omit)</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">67179.87</td>
+<td style="text-align: right;">67242.61</td>
+<td style="text-align: right;">-33580.94</td>
+<td style="text-align: left;">1 vs 2</td>
+<td style="text-align: right;">45.99779</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>Model M9.2 assumes common power variance function for both sexes where model M9.3 allows the power variance structure to differ by sex. Results show a signifcant improvement in model fit where the variance structure is allwoed to differ between sexes (LR = 45.998, df = 1, p &lt; .001). M9.3 has a lower AIC than M9.2 (67179.87 and 67223.87 respectively), indicating better fit. this suggest the pattern of residual variability over time differs between the two sexes.</p>
+<section id="power-of-the-mean" class="level3">
+<h3 class="anchored" data-anchor-id="power-of-the-mean">Power of the Mean</h3>
+<div class="cell">
+<div class="cell-output-display">
+<table class="table table-sm table-striped small">
+<caption>Two way ANOVA of M9.2 and M9.1 where <span class="math inline">\(M9.5 \subset M9.4\)</span></caption>
+<colgroup>
+<col style="width: 3%">
+<col style="width: 59%">
+<col style="width: 3%">
+<col style="width: 1%">
+<col style="width: 5%">
+<col style="width: 5%">
+<col style="width: 5%">
+<col style="width: 4%">
+<col style="width: 5%">
+<col style="width: 5%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: left;">call</th>
+<th style="text-align: right;">Model</th>
+<th style="text-align: right;">df</th>
+<th style="text-align: right;">AIC</th>
+<th style="text-align: right;">BIC</th>
+<th style="text-align: right;">logLik</th>
+<th style="text-align: left;">Test</th>
+<th style="text-align: right;">L.Ratio</th>
+<th style="text-align: right;">p-value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">fm9.5</td>
+<td style="text-align: left;">gls(model = lm1.form, data = longway_model, weights = varPower(fixed = 1), na.action = na.omit)</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">67302.47</td>
+<td style="text-align: right;">67351.26</td>
+<td style="text-align: right;">-33644.24</td>
+<td style="text-align: left;"></td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: right;">NA</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">fm9.4</td>
+<td style="text-align: left;">gls(model = lm1.form, data = longway_model, weights = varPower(), na.action = na.omit)</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">67296.12</td>
+<td style="text-align: right;">67351.88</td>
+<td style="text-align: right;">-33640.06</td>
+<td style="text-align: left;">1 vs 2</td>
+<td style="text-align: right;">8.354987</td>
+<td style="text-align: right;">0.0038463</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>M9.5 fixes the power parameter at 1 where M9.4 estimates the power parameter freely from the data. Results indicate significant difference between the models (LR = 8.355, df = 1, p = .0038). M9.4 has a lower AIC (67296.12) compared with M9.5 (67302.47) suggesting a better model fit when the power parameter is estimated rather than fixed at 1. Rejecting the hypothesis that power parameter equals 1, this suggest that the residual variance is not changing proportionally to the mean squared measure and that estimating the power parameter freely provides a significantly better representation of the variance structure.</p>
+</section>
+<section id="aic-comparison-of-variance-models" class="level3">
+<h3 class="anchored" data-anchor-id="aic-comparison-of-variance-models">AIC Comparison of Variance Models</h3>
+<div class="cell">
+<div class="cell-output-display">
+<table class="table table-sm table-striped small">
+<caption>Nonnested models, Smaller AIC <span class="math inline">\(\approx\)</span> better fit</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: right;">df</th>
+<th style="text-align: right;">AIC</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">fm9.1</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">67222.57</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">fm9.2</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">67223.87</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">fm9.3</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">67179.87</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">fm9.4</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">67296.12</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">fm9.5</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">67302.47</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>Model M9.3 had the lowest AUC among the five candidate variance structures and was selected for the subsequent correlation modeling.</p>
+</section>
+</section>
+<section id="residual-diagnostics-for-m9.3" class="level2">
+<h2 class="anchored" data-anchor-id="residual-diagnostics-for-m9.3">Residual Diagnostics for M9.3</h2>
+<p>Residual plots are examined tto assess adequeacy of the variance structure and identify potential residual patterns.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="project1_files/figure-html/m9.3resplots-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="project1_files/figure-html/m9.3resplots-2.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="project1_files/figure-html/m9.3resplots-3.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="modeling-within-subject-correlation" class="level1">
+<h1>6. Modeling Within Subject Correlation</h1>
+<p>After selecting the variance structure we then investigate the correlation between repeated SBP measurements from the same individual.</p>
+<section id="empirical-semivariograms" class="level2">
+<h2 class="anchored" data-anchor-id="empirical-semivariograms">Empirical Semivariograms</h2>
+<p>Empirical semivariograms were examined using Pearson residuals from model M9.3 to investigate presence of within subject correlation across measurement occasions.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="project1_files/figure-html/vrg1-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="compound-symmetry-correlation-model-m12.1" class="level2">
+<h2 class="anchored" data-anchor-id="compound-symmetry-correlation-model-m12.1">Compound Symmetry Correlation Model (M12.1)</h2>
+<p>A compound symmetry correlation structure is incorporated into the ordinary least squares model to account for correlation between repeated measures within subjects.</p>
+<section id="model-fitting" class="level3">
+<h3 class="anchored" data-anchor-id="model-fitting">Model Fitting</h3>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>fm12<span class="fl">.1</span> <span class="ot">&lt;-</span> <span class="fu">update</span>(fm9<span class="fl">.3</span>, <span class="at">correlation =</span> <span class="fu">corCompSymm</span>(<span class="at">form =</span> <span class="sc">~</span><span class="dv">1</span> <span class="sc">|</span> subjid), <span class="at">method =</span> <span class="st">"REML"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</section>
+<section id="confidence-intervals-for-correlation-parameters" class="level3">
+<h3 class="anchored" data-anchor-id="confidence-intervals-for-correlation-parameters">Confidence Intervals for Correlation Parameters</h3>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code>Approximate 95% confidence intervals
+
+ Correlation structure:
+        lower      est.     upper
+Rho 0.4268083 0.4503909 0.4735544
+
+ Variance function:
+            lower       est.     upper
+Male   0.04238797 0.08198354 0.1215791
+Female 0.17042908 0.20497731 0.2395255
+
+ Residual standard error:
+   lower     est.    upper 
+15.28686 15.69115 16.10612 </code></pre>
+</div>
+</div>
+<p>Estimated correlation parameter <span class="math inline">\(\rho = 0.450\)</span> with a 95% CI of (0.427, 0.474) indicating positive correlation between repeated measures over time. The variance-covariance estimates differ by sex, where males the estimated parameter is 0.082 with a 95% CI of (0.042, 0.122) and females the estimated parameter is 0.205 with a 95% CI of (0.170, 0.240). This shows a higher variance function parameter for females compared to males suggesting the residual variability will change more strongly with the mean for females. The residual standard error is estimated at 15.691 with a 95% CI of (15.287, 16.106). There is evidence to suggest a positive within subject correlation ad correlation structures specific to sex with a larger parameter for females than males.</p>
+</section>
+<section id="estimated-marginal-variance-covariance-structure" class="level3">
+<h3 class="anchored" data-anchor-id="estimated-marginal-variance-covariance-structure">Estimated Marginal Variance-Covariance Structure</h3>
+<div class="cell">
+<div class="cell-output-display">
+<table class="table table-sm table-striped small">
+<caption>Marginal Variance-Covariance Matrix</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: right;">Visit 1</th>
+<th style="text-align: right;">Visit 2</th>
+<th style="text-align: right;">Visit 3</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Visit 1</td>
+<td style="text-align: right;">246.21</td>
+<td style="text-align: right;">127.82</td>
+<td style="text-align: right;">138.90</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Visit 2</td>
+<td style="text-align: right;">127.82</td>
+<td style="text-align: right;">327.13</td>
+<td style="text-align: right;">160.10</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Visit 3</td>
+<td style="text-align: right;">138.90</td>
+<td style="text-align: right;">160.10</td>
+<td style="text-align: right;">386.28</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="cell-output-display">
+<table class="table table-sm table-striped small">
+<caption>Marginal Correlation Matrix</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: right;">Visit 1</th>
+<th style="text-align: right;">Visit 2</th>
+<th style="text-align: right;">Visit 3</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Visit 1</td>
+<td style="text-align: right;">1.00</td>
+<td style="text-align: right;">0.45</td>
+<td style="text-align: right;">0.45</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Visit 2</td>
+<td style="text-align: right;">0.45</td>
+<td style="text-align: right;">1.00</td>
+<td style="text-align: right;">0.45</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Visit 3</td>
+<td style="text-align: right;">0.45</td>
+<td style="text-align: right;">0.45</td>
+<td style="text-align: right;">1.00</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>The marginal variance-covariance matrix indicates that the variance increases across the three timepoints. Estimated variances are 246.21, 327.13, and 386.28 at Visits 1, 2, and 3 respectively with corresponding standard deviations of 15.691, 18.087, 19.654. There is a positive correlation of 0.45 between all pairs. This indicates a moderate positive association between repeated measures meaning individuals with higher measures at one timepoint tend to have higher measures at the other timepoints as well.</p>
+</section>
+<section id="independence-versus-compound-symmetry" class="level3">
+<h3 class="anchored" data-anchor-id="independence-versus-compound-symmetry">Independence Versus Compound Symmetry</h3>
+<p>The model assuming independence is compared with the compound symmetry model to evaluate whether accounting for the within subject correlation improved the model fit.</p>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code>          Model df      AIC      BIC    logLik   Test  L.Ratio p-value
+fm12.1ind     1  9 67179.87 67242.61 -33580.94                        
+fm12.1        2 10 65754.65 65824.35 -32867.32 1 vs 2 1427.223  &lt;.0001</code></pre>
+</div>
+</div>
+</section>
+</section>
+<section id="ar1-correlation-model-m12.2" class="level2">
+<h2 class="anchored" data-anchor-id="ar1-correlation-model-m12.2">AR(1) Correlation Model (M12.2)</h2>
+<section id="model-fitting-1" class="level3">
+<h3 class="anchored" data-anchor-id="model-fitting-1">Model Fitting</h3>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>fm12<span class="fl">.2</span> <span class="ot">&lt;-</span> <span class="fu">update</span>(fm12<span class="fl">.1</span>, <span class="at">correlation =</span> <span class="fu">corAR1</span>(<span class="at">form =</span> <span class="sc">~</span>visit<span class="sc">|</span>subjid), <span class="at">data =</span> longway_model)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</section>
+<section id="confidence-intervals-for-correlation-parameters-1" class="level3">
+<h3 class="anchored" data-anchor-id="confidence-intervals-for-correlation-parameters-1">Confidence Intervals for Correlation Parameters</h3>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code>Approximate 95% confidence intervals
+
+ Correlation structure:
+         lower      est.     upper
+Phi1 0.4426816 0.4650173 0.4867763
+
+ Variance function:
+            lower       est.     upper
+Male   0.04015538 0.08268908 0.1252228
+Female 0.16835153 0.20461969 0.2408878
+
+ Residual standard error:
+   lower     est.    upper 
+15.26069 15.66824 16.08666 </code></pre>
+</div>
+</div>
+<p>Estimated AR(1) correlation parameter <span class="math inline">\(\phi_1 = 0.465\)</span> with 95% CI of (0.443, 0.487). This indicates positive correlation between measurements taken at consecutive timepoints suggested observations closer in time are positively associated. Variance function estimates differ between females and males. For males the estimated parameter is 0.083 with a 95% CI of (0.04, 0.125) and for females the estimates parameter is 0.205 with a 95% CI of (0.168, 0.241). This suggest there is a larger estimated power parameter for females than males again. Residual standard error is estimated at 15.668 with a 95% CI of (15.261, 16.087). There is an overall suggestion that a positive AR(1) correlation between consecutive measurements and variance structures specific to sex with a stronger relationship between the fitted mean and residual variability among females than males.</p>
+</section>
+<section id="estimated-marginal-variance-covariance-structure-1" class="level3">
+<h3 class="anchored" data-anchor-id="estimated-marginal-variance-covariance-structure-1">Estimated Marginal Variance-Covariance Structure</h3>
+<div class="cell">
+<div class="cell-output-display">
+<table class="table table-sm table-striped small">
+<caption>Marginal Variance-Covariance Matrix</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: right;">Visit 1</th>
+<th style="text-align: right;">Visit 2</th>
+<th style="text-align: right;">Visit 3</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Visit 1</td>
+<td style="text-align: right;">245.49</td>
+<td style="text-align: right;">131.55</td>
+<td style="text-align: right;">66.47</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Visit 2</td>
+<td style="text-align: right;">131.55</td>
+<td style="text-align: right;">326.01</td>
+<td style="text-align: right;">164.72</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Visit 3</td>
+<td style="text-align: right;">66.47</td>
+<td style="text-align: right;">164.72</td>
+<td style="text-align: right;">384.85</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="cell-output-display">
+<table class="table table-sm table-striped small">
+<caption>Marginal Correlation Matrix</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: right;">Visit 1</th>
+<th style="text-align: right;">Visit 2</th>
+<th style="text-align: right;">Visit 3</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Visit 1</td>
+<td style="text-align: right;">1.000</td>
+<td style="text-align: right;">0.465</td>
+<td style="text-align: right;">0.216</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Visit 2</td>
+<td style="text-align: right;">0.465</td>
+<td style="text-align: right;">1.000</td>
+<td style="text-align: right;">0.465</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Visit 3</td>
+<td style="text-align: right;">0.216</td>
+<td style="text-align: right;">0.465</td>
+<td style="text-align: right;">1.000</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>Marginal variance-covariance matrix shows variability in measures increases across the three visits. All covariances are positive again indicating individuals with higher measures at one visit will have higher measures at the other visits. Matrix again shows measurements taken closer together tend to have stronger correlation.</p>
+</section>
+<section id="compound-symmetry-versus-autoregressive-correlation-nonnested-models" class="level3">
+<h3 class="anchored" data-anchor-id="compound-symmetry-versus-autoregressive-correlation-nonnested-models">Compound-Symmetry versus Autoregressive correlation (nonnested models)</h3>
+<p>Compound symmetry and AR(1) models are compared using AIC to evaluate relative fit.</p>
+<div class="cell">
+<div class="cell-output-display">
+<table class="table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: right;">df</th>
+<th style="text-align: right;">AIC</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">fm12.1</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">65754.65</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">fm12.2</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">65911.80</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>AIC values indicate the compound symmetry model M12.1 provides a better fit than the autoregressive model M12.2 with AIC of 65754.65 and 65911.8 respectively. Compound symmetry correlation structure is preferred.</p>
+</section>
+</section>
+<section id="general-correlation-model-m12.3" class="level2">
+<h2 class="anchored" data-anchor-id="general-correlation-model-m12.3">General Correlation Model (M12.3)</h2>
+<p>A general correlation structure is fitted to allow each pair of measure occasions to have a different correlation.</p>
+<section id="model-fitting-and-aic" class="level3">
+<h3 class="anchored" data-anchor-id="model-fitting-and-aic">Model Fitting and AIC</h3>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>fm12<span class="fl">.3</span> <span class="ot">&lt;-</span> <span class="fu">update</span>(fm12<span class="fl">.2</span>, <span class="at">correlation =</span> <span class="fu">corSymm</span>(<span class="at">form =</span> <span class="sc">~</span>visit<span class="sc">|</span>subjid), <span class="at">data =</span> longway_model)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<div class="cell">
+<div class="cell-output-display">
+<table class="table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: right;">df</th>
+<th style="text-align: right;">AIC</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">fm12.1</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">65754.65</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">fm12.2</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">65911.80</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">fm12.3</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">65747.22</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>AIC indicates the general correlation structure provides the best fit with the lowest AIC of 65747.22. The improved fit justifies the use of additional parameters and M12.3 is preferred over the compound symmetry and autoregressive structures.</p>
+</section>
+<section id="confidence-intervals-for-correlation-parameters-2" class="level3">
+<h3 class="anchored" data-anchor-id="confidence-intervals-for-correlation-parameters-2">Confidence Intervals for Correlation Parameters</h3>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code>Approximate 95% confidence intervals
+
+ Correlation structure:
+             lower      est.     upper
+cor(1,2) 0.4245279 0.4551233 0.4846806
+cor(1,3) 0.3846086 0.4174525 0.4492408
+cor(2,3) 0.4466802 0.4769107 0.5060536
+
+ Variance function:
+            lower       est.     upper
+Male   0.04634464 0.08731712 0.1282896
+Female 0.17388842 0.20873096 0.2435735
+
+ Residual standard error:
+   lower     est.    upper 
+15.24135 15.64642 16.06226 </code></pre>
+</div>
+</div>
+<p>All three correlations are positive and suggest moderate positive relationships across visits. Variance function shows females have greater variability than males. Results again show positive correlations across visits and greater variability among females than males.</p>
+</section>
+<section id="estimated-marginal-variance-covariance-structure-2" class="level3">
+<h3 class="anchored" data-anchor-id="estimated-marginal-variance-covariance-structure-2">Estimated Marginal Variance-Covariance Structure</h3>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code>Marginal variance covariance matrix
+        Visit 1 Visit 2 Visit 3
+Visit 1  244.81  128.76  128.54
+Visit 2  128.76  326.96  169.70
+Visit 3  128.54  169.70  387.27
+  Standard Deviations: 15.646 18.082 19.679 </code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Marginal correlation matrix
+        Visit 1 Visit 2 Visit 3
+Visit 1 1.00000 0.45512 0.41745
+Visit 2 0.45512 1.00000 0.47691
+Visit 3 0.41745 0.47691 1.00000</code></pre>
+</div>
+</div>
+<p>Increased variability across visits. Matrix shows same interpretations as previous matrices. The structure allows correlations to differ across visits while maintaining positice assocaitions between repeated measures.</p>
+</section>
+</section>
+<section id="comparison-of-correlation-structures" class="level2">
+<h2 class="anchored" data-anchor-id="comparison-of-correlation-structures">Comparison of Correlation Structures</h2>
+<section id="ar1-versus-general-correlation-structure" class="level3">
+<h3 class="anchored" data-anchor-id="ar1-versus-general-correlation-structure">AR(1) versus General Correlation Structure</h3>
+<p>LR test is used to compare AR(1) and general correlation structures directly.</p>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code>       Model df      AIC      BIC    logLik   Test  L.Ratio p-value
+fm12.2     1 10 65911.80 65981.50 -32945.90                        
+fm12.3     2 12 65747.22 65830.87 -32861.61 1 vs 2 168.5725  &lt;.0001</code></pre>
+</div>
+</div>
+<p>LR test shows a statistically significant difference between the AR(1) and general correaltion structures (LR = 168.57, p &lt; 0.0001). Reject the null that the AR(1) structure can adequately describe the correlations. General correlation structure is again preferred over AR(1).</p>
+</section>
+<section id="power-of-time-versus-timpoint-specific-variance" class="level3">
+<h3 class="anchored" data-anchor-id="power-of-time-versus-timpoint-specific-variance">Power of Time versus Timpoint Specific Variance</h3>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code>       df      AIC
+fm12.3 12 65747.22
+fmA.vc 12 65775.01</code></pre>
+</div>
+</div>
+<p>The power of time variance function M12.3 is again preferred over the timepoint specific variance function MA.vc with AIC values 65727.22 and 65775.01 respectively.</p>
+</section>
+</section>
+</section>
+<section id="model-diagnostics-and-fixed-effects" class="level1">
+<h1>7. Model Diagnostics and Fixed Effects</h1>
+<p>After evaluating variance and covariance structures M12.3 is used to examine residual diagnostics and evaluate fixed effects.</p>
+<section id="residual-diagnostics" class="level2">
+<h2 class="anchored" data-anchor-id="residual-diagnostics">Residual Diagnostics</h2>
+<section id="raw-residuals" class="level3">
+<h3 class="anchored" data-anchor-id="raw-residuals">Raw Residuals</h3>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="project1_files/figure-html/newkitty-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Raw residuals box plot shows slight increase in range by visit for females but overall about the same for both. This aligns with previous assessments where females are more strongly correlated with the means. Males have stronger dispersion in the tails than females and slightly shorter inter quartile ranges. Appear to be primarily scattered around zero and no clear patterns or distinct unequal variances indicating our assumptions are valid.</p>
+</section>
+<section id="pearson-residuals" class="level3">
+<h3 class="anchored" data-anchor-id="pearson-residuals">Pearson Residuals</h3>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="project1_files/figure-html/mrPear-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="project1_files/figure-html/mrPear-2.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="project1_files/figure-html/mrPear-3.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Overall residuals show general distribution around zero across the range of fitted values. No strong trend. By visit, residuals appear generally similar across the three visits. Residuals are generally distributed around zero. No obvious trends. Pearson residual plots by sex show they are generally distributed around zero for both females and males. Both groups demonstrate a relatively similar range of residual values though males appear to have a little more dispersion compared to females. Overall there is no substantially different model fit by visit or sex.</p>
+</section>
+<section id="normalized-residuals" class="level3">
+<h3 class="anchored" data-anchor-id="normalized-residuals">Normalized Residuals</h3>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="project1_files/figure-html/boxezandstuffz-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="project1_files/figure-html/boxezandstuffz-2.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Normalized residuals appear evenly spread around zero with no strong patterns or trends. Better fit than raw residuals for both sexes but stronger dispersion in males than the raw residuals plot. No violation of normality assumptions. Q-Q plot by visit shows no normality assumptions are violated.</p>
+</section>
+</section>
+<section id="sequential-f-tests-for-fixed-effects" class="level2">
+<h2 class="anchored" data-anchor-id="sequential-f-tests-for-fixed-effects">Sequential F-Tests for Fixed Effects</h2>
+<p>Sequential F-tests are performed to evaluate the contribution of visit, sex, and their interaction to the mean structure of model M12.3.</p>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code>Denom. DF: 7867 
+              numDF   F-value p-value
+(Intercept)       1 232184.79  &lt;.0001
+visit.f           2      7.03  0.0009
+sex.f             1      6.07  0.0138
+visit.f:sex.f     2      6.85  0.0011</code></pre>
+</div>
+</div>
+<p>Results indicate visit, sex, and their interaction are all significant predictors of systolic blood pressure. There is an indication that outcomes will different signifcantly across three visits suggesting that measurements change over time. Main effect for sex indicated that outcomes differ significantly between females and males when averaged across visits. The interaction between sex and visit also showed significant. This suggests the pattern of change in the outcome across visits differs between females and males. This means the difference between females and males was not consistent across all three visits.</p>
+</section>
+<section id="comparison-of-fixed-effect-structures" class="level2">
+<h2 class="anchored" data-anchor-id="comparison-of-fixed-effect-structures">Comparison of Fixed-Effect Structures</h2>
+<section id="model-specifications" class="level3">
+<h3 class="anchored" data-anchor-id="model-specifications">Model Specifications</h3>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>lm1a.form <span class="ot">&lt;-</span> <span class="fu">formula</span>(sbp <span class="sc">~</span> visit.f <span class="sc">+</span> sex.f <span class="sc">+</span> visit.f<span class="sc">:</span>sex.f)</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>fm12<span class="fl">.3</span>a <span class="ot">&lt;-</span> <span class="fu">update</span>(fm12<span class="fl">.3</span>, lm1a.form, <span class="at">method =</span> <span class="st">"ML"</span>, <span class="at">data =</span> longway_model)</span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>lm2.form <span class="ot">&lt;-</span> <span class="fu">formula</span>(sbp <span class="sc">~</span> YearsFromV1 <span class="sc">+</span> sex.f <span class="sc">+</span> sex.f<span class="sc">:</span>YearsFromV1)</span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>fm12<span class="fl">.4</span> <span class="ot">&lt;-</span> <span class="fu">update</span>(fm12<span class="fl">.3</span>, lm2.form, <span class="at">method =</span> <span class="st">"ML"</span>, <span class="at">data =</span> longway_model)</span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a>lm3.form <span class="ot">&lt;-</span> <span class="fu">update</span>(lm2.form, . <span class="sc">~</span> . <span class="sc">-</span> sex.f<span class="sc">:</span>YearsFromV1)</span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a>fm12<span class="fl">.5</span> <span class="ot">&lt;-</span> <span class="fu">update</span>(fm12<span class="fl">.3</span>, lm3.form, <span class="at">method =</span> <span class="st">"ML"</span>, <span class="at">data =</span> longway_model)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>Model M12.3a assesses whether the pattern of SBP across study visits differs between males and females. It allows SBP to change differently at each visit for each sex. Model M12.4 assesses if the rate of change for SBP over time is different between males and females. It assumes a linear relationship between continuous time and SBP and includes the time by sex interaction. Model M12.5 assesses whether SBP changes over time at the same rate for females and males. It allows average SBP levels to vary by sex but assumes a common linear rate of change with continuous time.</p>
+</section>
+<section id="likelihood-ratio-test-for-the-time-by-sex-interaction" class="level3">
+<h3 class="anchored" data-anchor-id="likelihood-ratio-test-for-the-time-by-sex-interaction">Likelihood Ratio Test for the Time by Sex interaction</h3>
+<p>The linear model containing the interaction between sex and time was compared to a model without the interaction to evaluate whether the interaction improves model fit.</p>
+<div class="cell">
+<div class="cell-output-display">
+<table class="table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: right;">df</th>
+<th style="text-align: right;">AIC</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">fm12.3a</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">65748.33</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">fm12.4</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">65753.52</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="cell-output-display">
+<table class="table table-sm table-striped small">
+<colgroup>
+<col style="width: 10%">
+<col style="width: 8%">
+<col style="width: 4%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 14%">
+<col style="width: 10%">
+<col style="width: 12%">
+<col style="width: 14%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: right;">Model</th>
+<th style="text-align: right;">df</th>
+<th style="text-align: right;">AIC</th>
+<th style="text-align: right;">BIC</th>
+<th style="text-align: right;">logLik</th>
+<th style="text-align: left;">Test</th>
+<th style="text-align: right;">L.Ratio</th>
+<th style="text-align: right;">p-value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">fm12.4</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">65753.52</td>
+<td style="text-align: right;">65823.23</td>
+<td style="text-align: right;">-32866.76</td>
+<td style="text-align: left;"></td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: right;">NA</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">fm12.5</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">65754.30</td>
+<td style="text-align: right;">65817.04</td>
+<td style="text-align: right;">-32868.15</td>
+<td style="text-align: left;">1 vs 2</td>
+<td style="text-align: right;">2.784461</td>
+<td style="text-align: right;">0.0951827</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>The LR test compared M12.4 to M12.5 to determine whether the time by sex interaction significantly improved model fit. The interaction was not significant (L.Ratio 2.78, p = 0.0952) suggesting there is not enough evidence to conclude that the rate of SBP change differs between males and females over time.</p>
+<p>Model M12.3a had the lowest AIC of 65748.33 suggesting the best relative fit among the three models. This shows that treating visit as a categoricable variable may capture SBP better over time than assuming a linear relationship.</p>
+</section>
+<section id="sequential-f-tests-for-the-simplified-mean-model" class="level3">
+<h3 class="anchored" data-anchor-id="sequential-f-tests-for-the-simplified-mean-model">Sequential F-Tests for the Simplified Mean Model</h3>
+<p>Sequential F-tests were ferformed to evaluate the remaining fixed effects in the simplified linear time model. Although M12.5 was not the best performing, further evaluations provide insight as to the simplified effects.</p>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code>Denom. DF: 7870 
+            numDF   F-value p-value
+(Intercept)     1 232283.34  &lt;.0001
+YearsFromV1     1     15.78  0.0001
+sex.f           1      6.02  0.0141</code></pre>
+</div>
+</div>
+<p>Sequential F tests indicate that both time and sex are statistically significant predictors of SBP. There is a suggestion that SBP changes significantly over time and that there is an overall difference in SBP between females and males after accounting for time.</p>
+</section>
+</section>
+<section id="model-variance-covariance-structure" class="level2">
+<h2 class="anchored" data-anchor-id="model-variance-covariance-structure">Model Variance-Covariance Structure</h2>
+<p>Estimated marginal variance-covariance and correaltion matrices were examined for the simplified mean model.</p>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code>Marginal variance covariance matrix
+        Visit 1 Visit 2 Visit 3
+Visit 1  244.94  128.26  128.53
+Visit 2  128.26  326.82  169.23
+Visit 3  128.53  169.23  386.88
+  Standard Deviations: 15.651 18.078 19.669 </code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Marginal correlation matrix
+        Visit 1 Visit 2 Visit 3
+Visit 1 1.00000 0.45334 0.41752
+Visit 2 0.45334 1.00000 0.47592
+Visit 3 0.41752 0.47592 1.00000</code></pre>
+</div>
+</div>
+<p>The marginal variance-covariance matrix shows SBP variability increases across visits with the highest occurring at visit 3 (386.88) and the lowest at visit 1 (244.94). Positive covariances between visits indicate SBP measures tend to vary together across repeated measures. The marginal correlation matrix shows positive correlations between SBP measures through all three visits. This indicates again individuals who have higher SBP at one visit tend to have higher SBP at the other visits.</p>
+</section>
+</section>
+<section id="final-model-and-results" class="level1">
+<h1>8. Final Model and Results</h1>
+<section id="model-selection-summary" class="level2">
+<h2 class="anchored" data-anchor-id="model-selection-summary">Model Selection Summary</h2>
+<p>The final model was selected by comparing variance structures, correlation structures, and the fixed effects specifications. The general correlation structure M12.3 provided the best fit among the correlation models while allowing heterogeneous variance accounting for differences in residual variation across visits and sexes. The categorical model with a sex by visit interaction M12.3a had the lowest AIC of the fixed effects models considered. Therefore the preferred model accounts for differences in SBP across visits and sexes while allowing repeated measures to be correlated and residual variability to differ.</p>
+</section>
+<section id="interpretation-of-fixed-effects" class="level2">
+<h2 class="anchored" data-anchor-id="interpretation-of-fixed-effects">Interpretation of Fixed Effects</h2>
+<p>The sequential F tests indicated that visit, sex, and their interaction were all significant predictors of SBP. There is evidence to suggest that SBP changes across all three visits and differs between female and male participants. There is also an indication that the pattern of change in SBP across visits is not the same between sexes. This suggests the differences between female and male subjects should be interpreted separate across the visits,</p>
+</section>
+<section id="interpretation-of-variance-covariance-structure" class="level2">
+<h2 class="anchored" data-anchor-id="interpretation-of-variance-covariance-structure">Interpretation of Variance-Covariance Structure</h2>
+<p>The variance-covariance structure indicates there is an increase in variability in SBP accumulating at visit 3. Positive correlations overall suggest those with higher SBP at any visit will have a higher SBP at other visits. The estimated variance function parameters were larger for females than males suggesting that there is a stronger relationship between fitted SBP and residual variability for females. The findings support the accountance of both heterogeneous variance and the within subject correlation.</p>
+</section>
+<section id="overall-findings" class="level2">
+<h2 class="anchored" data-anchor-id="overall-findings">Overall Findings</h2>
+<p>SBP changed significantly over time and differed by sex. The significant interaction term indicates the longitudinal changes were not consistent between sexes. Repeated measures were positively correlated and residual variability increased across the visits. Accounting for the characteristics provided a better depiction of the longitudinal data rather than assuming constant variance and independent observations.</p>
+</section>
+</section>
+<section id="conclusion" class="level1">
+<h1>9. Conclusion</h1>
+<p>This project examines longitudinal changes in systolic blood pressure and assesses whether these changes are different between female and male participants in the Jackson Heart Study. Results indicate SBP changes significantly across visits and differed between sexes and followed different patterns of changes between females and males. Repeated measures are positively correlated within individuals and residual variability increased across the three visits. This demonstrates the importance of accounting for heterogeneous variance and the within subject correlations. Overall the selected modeling approach provided a more appropriate display of the data and exemplified why it is necessary to consider both time and sex when evaluating changes in systolic blood pressure.</p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+window.document.addEventListener("DOMContentLoaded", function (event) {
+  const toggleBodyColorMode = (bsSheetEl) => {
+    const mode = bsSheetEl.getAttribute("data-mode");
+    const bodyEl = window.document.querySelector("body");
+    if (mode === "dark") {
+      bodyEl.classList.add("quarto-dark");
+      bodyEl.classList.remove("quarto-light");
+    } else {
+      bodyEl.classList.add("quarto-light");
+      bodyEl.classList.remove("quarto-dark");
+    }
+  }
+  const toggleBodyColorPrimary = () => {
+    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+    if (bsSheetEl) {
+      toggleBodyColorMode(bsSheetEl);
+    }
+  }
+  toggleBodyColorPrimary();  
+  const icon = "";
+  const anchorJS = new window.AnchorJS();
+  anchorJS.options = {
+    placement: 'right',
+    icon: icon
+  };
+  anchorJS.add('.anchored');
+  const isCodeAnnotation = (el) => {
+    for (const clz of el.classList) {
+      if (clz.startsWith('code-annotation-')) {                     
+        return true;
+      }
+    }
+    return false;
+  }
+  const clipboard = new window.ClipboardJS('.code-copy-button', {
+    text: function(trigger) {
+      const codeEl = trigger.previousElementSibling.cloneNode(true);
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+  });
+  clipboard.on('success', function(e) {
+    // button target
+    const button = e.trigger;
+    // don't keep focus
+    button.blur();
+    // flash "checked"
+    button.classList.add('code-copy-button-checked');
+    var currentTitle = button.getAttribute("title");
+    button.setAttribute("title", "Copied!");
+    let tooltip;
+    if (window.bootstrap) {
+      button.setAttribute("data-bs-toggle", "tooltip");
+      button.setAttribute("data-bs-placement", "left");
+      button.setAttribute("data-bs-title", "Copied!");
+      tooltip = new bootstrap.Tooltip(button, 
+        { trigger: "manual", 
+          customClass: "code-copy-button-tooltip",
+          offset: [0, -8]});
+      tooltip.show();    
+    }
+    setTimeout(function() {
+      if (tooltip) {
+        tooltip.hide();
+        button.removeAttribute("data-bs-title");
+        button.removeAttribute("data-bs-toggle");
+        button.removeAttribute("data-bs-placement");
+      }
+      button.setAttribute("title", currentTitle);
+      button.classList.remove('code-copy-button-checked');
+    }, 1000);
+    // clear code selection
+    e.clearSelection();
+  });
+  function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+    const config = {
+      allowHTML: true,
+      maxWidth: 500,
+      delay: 100,
+      arrow: false,
+      appendTo: function(el) {
+          return el.parentElement;
+      },
+      interactive: true,
+      interactiveBorder: 10,
+      theme: 'quarto',
+      placement: 'bottom-start',
+    };
+    if (contentFn) {
+      config.content = contentFn;
+    }
+    if (onTriggerFn) {
+      config.onTrigger = onTriggerFn;
+    }
+    if (onUntriggerFn) {
+      config.onUntrigger = onUntriggerFn;
+    }
+    window.tippy(el, config); 
+  }
+  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+  for (var i=0; i<noterefs.length; i++) {
+    const ref = noterefs[i];
+    tippyHover(ref, function() {
+      // use id or data attribute instead here
+      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+      try { href = new URL(href).hash; } catch {}
+      const id = href.replace(/^#\/?/, "");
+      const note = window.document.getElementById(id);
+      return note.innerHTML;
+    });
+  }
+  const xrefs = window.document.querySelectorAll('a.quarto-xref');
+  const processXRef = (id, note) => {
+    // Strip column container classes
+    const stripColumnClz = (el) => {
+      el.classList.remove("page-full", "page-columns");
+      if (el.children) {
+        for (const child of el.children) {
+          stripColumnClz(child);
+        }
+      }
+    }
+    stripColumnClz(note)
+    if (id === null || id.startsWith('sec-')) {
+      // Special case sections, only their first couple elements
+      const container = document.createElement("div");
+      if (note.children && note.children.length > 2) {
+        container.appendChild(note.children[0].cloneNode(true));
+        for (let i = 1; i < note.children.length; i++) {
+          const child = note.children[i];
+          if (child.tagName === "P" && child.innerText === "") {
+            continue;
+          } else {
+            container.appendChild(child.cloneNode(true));
+            break;
+          }
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(container);
+        }
+        return container.innerHTML
+      } else {
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        return note.innerHTML;
+      }
+    } else {
+      // Remove any anchor links if they are present
+      const anchorLink = note.querySelector('a.anchorjs-link');
+      if (anchorLink) {
+        anchorLink.remove();
+      }
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(note);
+      }
+      // TODO in 1.5, we should make sure this works without a callout special case
+      if (note.classList.contains("callout")) {
+        return note.outerHTML;
+      } else {
+        return note.innerHTML;
+      }
+    }
+  }
+  for (var i=0; i<xrefs.length; i++) {
+    const xref = xrefs[i];
+    tippyHover(xref, undefined, function(instance) {
+      instance.disable();
+      let url = xref.getAttribute('href');
+      let hash = undefined; 
+      if (url.startsWith('#')) {
+        hash = url;
+      } else {
+        try { hash = new URL(url).hash; } catch {}
+      }
+      if (hash) {
+        const id = hash.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note !== null) {
+          try {
+            const html = processXRef(id, note.cloneNode(true));
+            instance.setContent(html);
+          } finally {
+            instance.enable();
+            instance.show();
+          }
+        } else {
+          // See if we can fetch this
+          fetch(url.split('#')[0])
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.getElementById(id);
+            if (note !== null) {
+              const html = processXRef(id, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      } else {
+        // See if we can fetch a full url (with no hash to target)
+        // This is a special case and we should probably do some content thinning / targeting
+        fetch(url)
+        .then(res => res.text())
+        .then(html => {
+          const parser = new DOMParser();
+          const htmlDoc = parser.parseFromString(html, "text/html");
+          const note = htmlDoc.querySelector('main.content');
+          if (note !== null) {
+            // This should only happen for chapter cross references
+            // (since there is no id in the URL)
+            // remove the first header
+            if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+              note.children[0].remove();
+            }
+            const html = processXRef(null, note);
+            instance.setContent(html);
+          } 
+        }).finally(() => {
+          instance.enable();
+          instance.show();
+        });
+      }
+    }, function(instance) {
+    });
+  }
+      let selectedAnnoteEl;
+      const selectorForAnnotation = ( cell, annotation) => {
+        let cellAttr = 'data-code-cell="' + cell + '"';
+        let lineAttr = 'data-code-annotation="' +  annotation + '"';
+        const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+        return selector;
+      }
+      const selectCodeLines = (annoteEl) => {
+        const doc = window.document;
+        const targetCell = annoteEl.getAttribute("data-target-cell");
+        const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+        const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+        const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+        const lineIds = lines.map((line) => {
+          return targetCell + "-" + line;
+        })
+        let top = null;
+        let height = null;
+        let parent = null;
+        if (lineIds.length > 0) {
+            //compute the position of the single el (top and bottom and make a div)
+            const el = window.document.getElementById(lineIds[0]);
+            top = el.offsetTop;
+            height = el.offsetHeight;
+            parent = el.parentElement.parentElement;
+          if (lineIds.length > 1) {
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+            height = bottom - top;
+          }
+          if (top !== null && height !== null && parent !== null) {
+            // cook up a div (if necessary) and position it 
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            div.style.top = top - 2 + "px";
+            div.style.height = height + 4 + "px";
+            div.style.left = 0;
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            gutterDiv.style.top = top - 2 + "px";
+            gutterDiv.style.height = height + 4 + "px";
+          }
+          selectedAnnoteEl = annoteEl;
+        }
+      };
+      const unselectCodeLines = () => {
+        const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+        elementsIds.forEach((elId) => {
+          const div = window.document.getElementById(elId);
+          if (div) {
+            div.remove();
+          }
+        });
+        selectedAnnoteEl = undefined;
+      };
+        // Handle positioning of the toggle
+    window.addEventListener(
+      "resize",
+      throttle(() => {
+        elRect = undefined;
+        if (selectedAnnoteEl) {
+          selectCodeLines(selectedAnnoteEl);
+        }
+      }, 10)
+    );
+    function throttle(fn, ms) {
+    let throttle = false;
+    let timer;
+      return (...args) => {
+        if(!throttle) { // first call gets through
+            fn.apply(this, args);
+            throttle = true;
+        } else { // all the others get throttled
+            if(timer) clearTimeout(timer); // cancel #2
+            timer = setTimeout(() => {
+              fn.apply(this, args);
+              timer = throttle = false;
+            }, ms);
+        }
+      };
+    }
+      // Attach click handler to the DT
+      const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+      for (const annoteDlNode of annoteDls) {
+        annoteDlNode.addEventListener('click', (event) => {
+          const clickedEl = event.target;
+          if (clickedEl !== selectedAnnoteEl) {
+            unselectCodeLines();
+            const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+            if (activeEl) {
+              activeEl.classList.remove('code-annotation-active');
+            }
+            selectCodeLines(clickedEl);
+            clickedEl.classList.add('code-annotation-active');
+          } else {
+            // Unselect the line
+            unselectCodeLines();
+            clickedEl.classList.remove('code-annotation-active');
+          }
+        });
+      }
+  const findCites = (el) => {
+    const parentEl = el.parentElement;
+    if (parentEl) {
+      const cites = parentEl.dataset.cites;
+      if (cites) {
+        return {
+          el,
+          cites: cites.split(' ')
+        };
+      } else {
+        return findCites(el.parentElement)
+      }
+    } else {
+      return undefined;
+    }
+  };
+  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+  for (var i=0; i<bibliorefs.length; i++) {
+    const ref = bibliorefs[i];
+    const citeInfo = findCites(ref);
+    if (citeInfo) {
+      tippyHover(citeInfo.el, function() {
+        var popup = window.document.createElement('div');
+        citeInfo.cites.forEach(function(cite) {
+          var citeDiv = window.document.createElement('div');
+          citeDiv.classList.add('hanging-indent');
+          citeDiv.classList.add('csl-entry');
+          var biblioDiv = window.document.getElementById('ref-' + cite);
+          if (biblioDiv) {
+            citeDiv.innerHTML = biblioDiv.innerHTML;
+          }
+          popup.appendChild(citeDiv);
+        });
+        return popup.innerHTML;
+      });
+    }
+  }
+});
+</script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

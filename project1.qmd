@@ -1,0 +1,663 @@
+---
+title: "Applied-Linear-Mixed-Effects-Models"
+subtitle: "Project 1"
+author: "Lucas Alderfer"
+bibliography: citations.bib
+editor: source
+---
+
+```{r libraries, warning=FALSE, message=FALSE, include=FALSE}
+library(tidyverse)
+library(readr)
+library(lattice)
+library(knitr)
+library(dplyr)
+library(psych)
+library(nlme)
+library(broom)
+```
+
+```{r data, echo=FALSE, warning=FALSE, message=FALSE, include=FALSE}
+analysis1 <- read_csv("G:/.shortcut-targets-by-id/1tq5G_UrV2_qbv2NCEdtjrFOH7Vjyuz0H/JHS data/analysis1.csv")
+analysis2 <- read_csv("G:/.shortcut-targets-by-id/1tq5G_UrV2_qbv2NCEdtjrFOH7Vjyuz0H/JHS data/analysis2.csv")
+analysis3 <- read_csv("G:/.shortcut-targets-by-id/1tq5G_UrV2_qbv2NCEdtjrFOH7Vjyuz0H/JHS data/analysis3.csv")
+```
+
+# 1. Modeling Objectives
+
+The primary objective of this project is to examine the longitudinal changes in systolic blood pressure (SBP) from the Jackson Heart Study data and determine whether these changes differ between female and male patients.  The main focuses will be assessing differences in means, differences between sexes, assessing whether measures by visits are correlated, and deciding which correlation structure and combination of assessed measures provides the most informative model.
+
+# 2. Data Preparation
+
+## Data Cleaning and Merging
+
+Categorical variables diabetes status and dialysis history were examined and appropriately converted into factors with consistent labeling between the three analysis datasets.  The three datasets correspond to each visit, and were combined to into a single longitudinal dataset.  The datasets were stacked into a long dataset containing the repeated measures for each subject.  The combined data was then assessed to verify the number of visits completed by each subject and that there were no duplicate entries for visits or subjects.  Variables common to all three datasets were then kept to create a consistent dataset for analysis.  A modeling dataset was extrapolated by converting visit and sex into factors and removing observations with missing values in any required modeling variables.
+
+```{r fixingDiab3Cat, echo=FALSE, warning=FALSE, message=FALSE, include=FALSE}
+#fixing diab3cat
+
+#diab3cat 0 non, 1 pre, 2 diabetic
+diab_levels <- c(
+  "Non-Diabetic",
+  "Pre-Diabetic",
+  "Diabetic"
+)
+
+analysis1$diab3cat <- factor(
+  analysis1$diab3cat,
+  levels = diab_levels
+)
+
+analysis2$diab3cat <- factor(
+  analysis2$diab3cat,
+  levels = 0:2,
+  labels = diab_levels
+)
+
+analysis3$diab3cat <- factor(
+  analysis3$diab3cat,
+  levels = 0:2,
+  labels = diab_levels
+)
+
+kable(data.frame(A1 = unique(analysis1$diab3cat), A2 = unique(analysis2$diab3cat), A3 = unique(analysis3$diab3cat)), caption = "Diabetes Levels per Analysis")
+```
+
+```{r fixingdialysis, echo=FALSE, warning=FALSE, message=FALSE, include=FALSE}
+#fixing DialysisEver
+names(analysis2)[names(analysis2) == "dialysisEver"] <- "DialysisEver"
+
+analysis1$DialysisEver <- factor(
+  analysis1$DialysisEver,
+  levels = c("No", "Yes")
+)
+
+analysis2$DialysisEver <- factor(
+  analysis2$DialysisEver,
+  levels = c(0, 1),
+  labels = c("No", "Yes")
+)
+
+analysis3$DialysisEver <- factor(
+  analysis3$DialysisEver,
+  levels = c(0, 1),
+  labels = c("No", "Yes")
+)
+
+unique(analysis1$DialysisEver)
+unique(analysis2$DialysisEver)
+unique(analysis3$DialysisEver)
+```
+
+```{r longway, echo=FALSE, warning=FALSE, message=FALSE, include=FALSE}
+longway <- bind_rows(analysis1, analysis2, analysis3)
+kable(head(longway))
+```
+
+```{r checkingLongway, echo=FALSE, warning=FALSE, message=FALSE, include=FALSE}
+#checking longway
+longway %>%
+  group_by(subjid) %>%
+  summarise(n_visits = n_distinct(visit), .groups = "drop") %>%
+  count(n_visits)%>%
+  kable(caption = "Subjects by Visits")
+#all 2653 subjids were at all 3 visits
+
+longway %>%
+  count(subjid, visit) %>%
+  filter(n > 1)
+#no duplicate subjid visits
+
+longway %>%
+  select(subjid, visit, VisitDate, DaysFromV1, YearsFromV1) %>%
+  arrange(subjid, visit) %>%
+  head(12) %>%
+  kable(caption = "Combined Data Preview")
+```
+
+```{r checkingVariables, echo=FALSE, warning=FALSE, message=FALSE, include=FALSE}
+#in all 3
+commons <- Reduce(intersect, list(names(analysis1), names(analysis2), names(analysis3)))
+kable(commons, caption = "Variables Present in all 3 Analyses")
+
+#only in 1
+kable(setdiff(names(analysis1), union(names(analysis2), names(analysis3))), caption = "Variables unique to Analysis 1")
+
+#only in 2
+kable(setdiff(names(analysis2), union(names(analysis1), names(analysis3))), caption = "Variables unique to Analysis 2")
+
+#only in 3
+kable(setdiff(names(analysis3), union(names(analysis1), names(analysis2))), caption = "Variables unique to Analysis 3")
+
+#structure subj id -> a1 a2 a3
+```
+
+```{r longwayCommons, echo=FALSE, warning=FALSE, message=FALSE, include=FALSE}
+longway_com <- longway[, commons]
+longway_com <- arrange(longway_com, subjid)
+```
+
+```{r longway_model, echo=FALSE, warning=FALSE, message=FALSE, include=FALSE}
+longway_model <- longway_com %>%mutate(visit.f = factor(visit),sex.f = factor(sex)) %>%
+  filter(complete.cases(sbp, YearsFromV1, sex.f, HTN, age, BMI, visit.f))
+```
+
+# 3. Exploratory Data Analysis
+
+## SBP Trajectories
+
+Separate plots are created for females and males to examine potential differences in longitudinal patterns for indivual SBP trajectories.
+
+```{r xyplots, warning=FALSE, echo=FALSE, message=FALSE}
+#R3.1 p 40
+xy1 <-xyplot(sbp ~ YearsFromV1,
+       groups = subjid,
+       data = longway_model,
+       type = "l",
+       lty = 1)
+xy1
+
+xy3 <-xyplot(sbp ~ YearsFromV1 | sex,
+       groups = subjid,
+       data = longway_model,
+       type = "l",
+       lty = 1)
+xy3
+```
+
+## Distribution of Subjects Across Visits
+
+The number of subjects contributing observations at each visit was examined to ensure data completeness.  Visit patters and the distribution of subjects by sex were also assessed and summarized.
+
+```{r visitandSexPatterns, warning=FALSE, echo=FALSE, message=FALSE}
+#R3.2
+#checking visit patterns
+visit_pattern <- longway_model %>%
+  group_by(subjid) %>%
+  summarise(visits = paste(sort(unique(visit)), collapse = "-"), .groups = "drop")
+
+table(visit_pattern$visits)
+
+table(longway_model$sex, useNA = "ifany")
+table(longway_model$visit, longway_model$sex, useNA = "ifany")
+```
+
+## Descriptive Statistics of SBP
+
+Descriptive statistics including sample size, mean, standard deviation, and median SBP were calculated by sex and time since the first visit.
+
+```{r sbpSummary, warning=FALSE, echo=FALSE, message=FALSE}
+#R3.3 p42
+#summary stats
+
+sbp_summary <- longway_com %>%
+  group_by(YearsFromV1, sex) %>%
+  summarise(n = sum(!is.na(sbp)), mean_sbp = mean(sbp, na.rm = TRUE), sd_sbp = sd(sbp, na.rm = TRUE), median_sbp = median(sbp, na.rm = TRUE), .groups = "drop")
+
+kable(sbp_summary)
+```
+
+## Distribution of SBP by Visit and Sex
+
+Boxplots were created to compare the distribution of SBP across visits and between sexes.  Females had a slight increase in maximum range over the three visits while males appear to remain more level.  Visit two had a higher upper whisker than visits one and three for both sexes.  Males appear to have slightly more grouped whiskers than females.
+
+```{r bwsbppervisitbysex, warning=FALSE, echo=FALSE, message=FALSE}
+#R3.4 p43
+bw1 <- bwplot(sbp ~ factor(visit) | sex, data = longway_model)
+bw1
+```
+
+## Missing SBP Measurements
+
+Missing SBP measurements were summarized by visit and sex to examine missingness throughout the repeated measures.  Only 9 Measures total were  missing and no single group had a disproportionate amount of missing values.
+
+```{r checkingSBP, warning=FALSE, echo=FALSE, message=FALSE}
+longway_com %>%group_by(visit, sex) %>%summarise(total = n(),missing = sum(is.na(sbp)), percent_missing = 100 * mean(is.na(sbp)), .groups = "drop") %>% kable(digits = 2)
+```
+
+# 4. Initial Linear Regression Models
+
+The baseline modeling approach examines the relationship between SBP, time, and sex using an OLS regression.  These models address whether SBP changes over time and whether average SBP differs by sex, and whether the time trend is different between female and male subjects.
+
+## Initial Linear Model (lm1)
+
+The first model includes time, sex, and their interaction.  The interaction evaluates whetherr the association between time and SBP differs by sex.
+
+```{r lm1make, warning=FALSE, echo=FALSE, message=FALSE}
+#| code-fold: true
+
+lm1 <- lm(sbp ~ YearsFromV1*sex, data = longway_model)
+kable(tidy(lm1), caption = "Summary for lm1", digits = 3)
+
+mflongway <- model.frame(lm1)
+
+kable(head(model.matrix(lm1)), caption = "Model Matrix lm1")
+
+kable(anova(lm1), caption = "ANOVA for lm1", digits = 3)
+```
+
+## Initial Model Diagnostics
+
+Residual versus fitted plots and normal Q-Q plots were examined to evaluate assumptions of the initial linear regression model.  Residuals were evenly spread throughout their vertical groupings due to the structuring of thee data.  QQ plot shows slight variation in upper tail but no strong normality assumption violations.
+
+```{r lm1residnorm, warning=FALSE, echo=FALSE, message=FALSE}
+#Raw residuals for model lm1 residuals vs fitted values, normal qq plot
+plot(predict(lm1), resid(lm1), main = "Residuals vs. Fitted Values for Model lm1")
+qqnorm(resid(lm1), main = "Normal Q-Q Plot for Model lm1")
+qqline(resid(lm1))
+```
+
+## Adjust Linear Model (lm2)
+
+A second linear regression model was fitted by including hypertension, age, and BMI in addition to the variables in the initial model.  This model examines the relationship the same as the initial but while accounting for the additional covariates.
+
+```{r lm2make, warning=FALSE, echo=FALSE, message=FALSE}
+lm2 <- lm(sbp ~ YearsFromV1*sex + HTN + age + BMI, data = longway_model)
+kable(tidy(lm2), caption = "Summary for lm2", digits = 3)
+```
+
+## Comparison of Initial and Adjusted Models
+
+The initial and adjusted models were compared using a nested model F test to determine whether including the additional covariates improved fit.
+
+```{r lm1lm2anova, warning=FALSE, echo=FALSE, message=FALSE}
+kable(data.frame(nobs(lm1), nobs(lm2)))
+kable(anova(lm1, lm2), caption = "Two way anova for lm1 and lm2", digits = 3)
+```
+
+  - $H_0:$ Additional terms do not improve model performance.
+  - $H_1:$ Additional terms in lm2 significantly improve the model.
+    - $F = 485.09$
+    - $p \approx 0$
+
+There is sufficient evidence to reject the null hypothesis.  This suggest the additional parameters improve the model significantly.  RSS also indicates lm2 explains more variation in the response.
+
+## Adjusted Model Diagnostics
+
+Residual plots and normal Q-Q plots were examined to assess adjusted model adequacy.
+
+```{r lm2resid, warning=FALSE, echo=FALSE, message=FALSE}
+plot(fitted(lm2), resid(lm2), main = "Raw residuals for model lm2 residuals vs fitted values") #Raw residuals for model lm2 residuals vs fitted values
+
+qqnorm(resid(lm2), main = "Normal Q-Q Plot for Model lm2")
+qqline(resid(lm2))
+```
+
+Residuals no longer show vertical groupings but still have a slight bimodal distribution.  Q-Q plot retains some skew in the upper tail but less than the initial model and does not violate normality assumptions.
+
+# 5. Modeling Heterogeneous Variance
+
+The initial linear regression models assume constant residual variance, however repeated measurements may exhibit different levels of variability across visits or between sexes.  This section will evaluate alternative variance structures to determine whether allowing heterogeneous variance improves model fit. 
+
+## Timepoint Specific Variaance Model (M9.1)
+
+Model M9.1 uses the same general form as our simpler lm1 model,
+
+$$SBP \sim Visit_{[factor]} + Sex_{[factor]} + Visit_{[factor]}:Sex_{[factor]}$$
+
+but adjusts variance to assess for a timepoint specific variance model.
+
+```{r resultCenter, warning=FALSE, echo=FALSE, message=FALSE}
+#| code-fold: true
+
+#R9.1
+
+longway_model$sex.f <- factor(longway_model$sex)
+
+lm1.form <- formula(sbp ~ visit.f + sex.f + visit.f:sex.f)
+
+fm9.1 <- gls(lm1.form, weights = varIdent(form = ~1|visit.f), data = longway_model, na.action = na.omit)
+summary(fm9.1)
+
+fm9.1$modelStruct$varStruct
+intervals(fm9.1, which = "var-cov")
+```
+
+Results from model M9.1 indicate the residual variance differs across the three timepoints with greater variability in the later timepoints.  The estimated standrad deviation at timepoint 2 is 1.153 times that of timepoint 1, while timepoint 3's standard deviation is 1.193 times that of timepoint 1.  Neither confidence intervals for timepoitns 2 and 3 include 1, providing evidence that the variability at those timepoints are greater than that of timepoint 1.  the residual standard error is estimated to be 15.545 witha 95% CI of (15.131, 15.969).
+
+## Homogeneous versus Heterogeneous Variance
+
+The model with timepoint specific variances was compared with a model assuming homogeneous variance using a likelihood ratio test.
+
+```{r fmRadio, warning=FALSE, echo=FALSE, message=FALSE}
+#| code-fold: true
+
+fm6.1 <- gls(lm1.form, data = longway_model, na.action = na.omit)
+intervals(fm6.1)
+
+kable(anova(fm6.1, fm9.1), caption = "two way anova of M6.1 and M9.1 where $M6.1 \\subset M9.1$")
+```
+
+The REML based likelihood ratio test was used to compare model M6.1, which assumes constant resiudal variance across timepoints with model M9.1 which allows residual variances to differ (homeskedacity versus heterskedacity).  Model M6.1 had an AIC of 67307.88 and a LL of -33646.94 whereas M9.1 had an AIC of 67222.57 and LL of -33602.28.
+
+$$LR = 2(-33602.28 - (-33646.94)) = 89.32$$
+
+With 2 degrees of freedom the test indicates a statistically significant improvement in model fit and therefore the assumption of equal residual variances across timepoints is rejected.  Model M9.1 provides a better fit to the data therefore supporting the use of timepoint specific residual variances rather than assuming homoskedacity.
+
+## Alternative Variance Functions
+
+Several alternative variance structures were investigated including power of time adn power of mean variance functions.  Additional models allowed the variance function to differ between sexes.
+
+```{r variousVariances, warning=FALSE, message=FALSE}
+fm9.2 <- update(fm9.1, weights = varPower(form = ~visit)) #delta group
+fm9.3 <- update(fm9.1, weights = varPower(form = ~visit|sex.f)) #strata = treat.f -> sex.f
+fm9.4 <- update(fm9.1, weights = varPower()) #delta mu group
+fm9.5 <- update(fm9.1, weights = varPower(fixed = 1)) #mu group
+```
+
+## Comparison of Alternative Variance Structures
+
+The variance functions allowing a common power of time and sex specific powers of time were compare using a LR test.
+
+```{r variousVariancesTb, warning=FALSE, echo=FALSE, message=FALSE}
+kable(anova(fm9.2, fm9.3), caption = "Likelihood-ratio test comparing M9.2 and M9.3 where $M9.2 \\subset M9.3$")
+```
+
+Model M9.2 assumes common power variance function for both sexes where model M9.3 allows the power variance structure to differ by sex.  Results show a signifcant improvement in model fit where the variance structure is allwoed to differ between sexes (LR = 45.998, df = 1, p < .001).  M9.3 has a lower AIC than M9.2 (67179.87 and 67223.87 respectively), indicating better fit.  this suggest the pattern of residual variability over time differs between the two sexes.
+
+### Power of the Mean
+
+```{r variousVariancesTd, warning=FALSE, echo=FALSE, message=FALSE}
+kable(anova(fm9.5, fm9.4), caption = "Two way ANOVA of M9.2 and M9.1 where $M9.5 \\subset M9.4$")
+```
+
+M9.5 fixes the power parameter at 1 where M9.4 estimates the power parameter freely from the data. Results indicate significant difference between the models (LR = 8.355, df = 1, p = .0038).  M9.4 has a lower AIC (67296.12) compared with M9.5 (67302.47) suggesting a better model fit when the power parameter is estimated rather than fixed at 1.  Rejecting the hypothesis that power parameter equals 1, this suggest that the residual variance is not changing proportionally to the mean squared measure and that estimating the power parameter freely provides a significantly better representation of the variance structure.
+
+### AIC Comparison of Variance Models
+
+```{r variousVariancesAIC, warning=FALSE, echo=FALSE, message=FALSE}
+kable(AIC(fm9.1, fm9.2, fm9.3, fm9.4, fm9.5), caption = "Nonnested models, Smaller AIC $\\approx$ better fit")
+```
+
+Model M9.3 had the lowest AUC among the five candidate variance structures and was selected for the subsequent correlation modeling.
+
+## Residual Diagnostics for M9.3
+
+Residual plots are examined tto assess adequeacy of the variance structure and identify potential residual patterns.
+
+```{r m9.3resplots, warning=FALSE, echo=FALSE, message=FALSE}
+plot(fm9.3, resid(.,type = "response") ~ fitted(.)) #raw vs fitted
+plot(fm9.3, resid(., type = "response") ~ YearsFromV1) #raw vs time
+bwplot(resid(fm9.3) ~ visit.f, pch = "|", data = longway_model) #raw vs visit.f
+```
+
+# 6. Modeling Within Subject Correlation
+
+After selecting the variance structure we then investigate the correlation between repeated SBP measurements from the same individual. 
+
+## Empirical Semivariograms
+
+Empirical semivariograms were examined using Pearson residuals from model M9.3 to investigate presence of within subject correlation across measurement occasions.
+
+```{r vrg1, warning=FALSE, echo=FALSE, message=FALSE}
+Vg1 <- Variogram(fm9.3, form = ~YearsFromV1|subjid)
+plot(Vg1, smooth = FALSE, xlab = "Time difference") #fig12.1a
+```
+
+## Compound Symmetry Correlation Model (M12.1)
+
+A compound symmetry correlation structure is incorporated into the ordinary least squares model to account for correlation between repeated measures within subjects.
+
+### Model Fitting
+
+```{r fm121, warning=FALSE, message=FALSE}
+fm12.1 <- update(fm9.3, correlation = corCompSymm(form = ~1 | subjid), method = "REML")
+```
+
+### Confidence Intervals for Correlation Parameters
+
+```{r credIN, warning=FALSE, echo=FALSE, message=FALSE}
+intervals(fm12.1, which = "var-cov")
+```
+
+Estimated correlation parameter $\rho = 0.450$ with a 95% CI of (0.427, 0.474) indicating positive correlation between repeated measures over time.  The variance-covariance estimates differ by sex, where males the estimated parameter is 0.082 with a 95% CI of (0.042, 0.122) and females the estimated parameter is 0.205 with a 95% CI of (0.170, 0.240).  This shows a higher variance function parameter for females compared to males suggesting the residual variability will change more strongly with the mean for females.  The residual standard error is estimated at 15.691 with a 95% CI of (15.287, 16.106).  There is evidence to suggest a positive within subject correlation ad correlation structures specific to sex with a larger parameter for females than males.
+
+### Estimated Marginal Variance-Covariance Structure
+
+```{r margarita, warning=FALSE, echo=FALSE, message=FALSE}
+fm12.1vcov <- getVarCov(fm12.1, individual = "2")
+nms <- c("Visit 1", "Visit 2", "Visit 3")
+vcov_mat <- matrix(as.numeric(fm12.1vcov),nrow = 3,ncol = 3,dimnames = list(nms, nms))
+kable(vcov_mat, caption = "Marginal Variance-Covariance Matrix", digits = 2)
+kable(cov2cor(vcov_mat), caption = "Marginal Correlation Matrix", digits = 3)
+```
+
+The marginal variance-covariance matrix indicates that the variance increases across the three timepoints.  Estimated variances are 246.21, 327.13, and 386.28 at Visits 1, 2, and 3 respectively with corresponding standard deviations of 15.691, 18.087, 19.654.  There is a positive correlation of 0.45 between all pairs.  This indicates a moderate positive association between repeated measures meaning individuals with higher measures at one timepoint tend to have higher measures at the other timepoints as well.
+
+### Independence Versus Compound Symmetry
+
+The model assuming independence is compared with the compound symmetry model to evaluate whether accounting for the within subject correlation improved the model fit.
+
+```{r compsymp, warning=FALSE, echo=FALSE, message=FALSE}
+fm12.1ind <- update(fm12.1, correlation = NULL)
+anova(fm12.1ind, fm12.1)
+```
+
+## AR(1) Correlation Model (M12.2)
+
+### Model Fitting
+
+```{r fittingit, warning=FALSE, message=FALSE}
+fm12.2 <- update(fm12.1, correlation = corAR1(form = ~visit|subjid), data = longway_model)
+```
+
+### Confidence Intervals for Correlation Parameters
+
+```{r morecred, warning=FALSE, echo=FALSE, message=FALSE}
+intervals(fm12.2, which = "var-cov")
+```
+
+Estimated AR(1) correlation parameter $\phi_1 = 0.465$ with 95% CI of (0.443, 0.487).  This indicates positive correlation between measurements taken at consecutive timepoints suggested observations closer in time are positively associated.  Variance function estimates differ between females and males.  For males the estimated parameter is 0.083 with a 95% CI of (0.04, 0.125) and for females the estimates parameter is 0.205 with a 95% CI of (0.168, 0.241).  This suggest there is a larger estimated power parameter for females than males again.  Residual standard error is estimated at 15.668 with a 95% CI of (15.261, 16.087).  There is an overall suggestion that a positive AR(1) correlation between consecutive measurements and variance structures specific to sex with a stronger relationship between the fitted mean and residual variability among females than males.
+
+### Estimated Marginal Variance-Covariance Structure
+
+```{r moremargs, warning=FALSE, echo=FALSE, message=FALSE}
+fm12.2vcov <- getVarCov(fm12.2, individual = "2")
+vcov_mat2 <- matrix(as.numeric(fm12.2vcov), nrow = 3,ncol = 3, dimnames = list(nms, nms))
+kable(vcov_mat2, caption = "Marginal Variance-Covariance Matrix", digits = 2)
+kable(cov2cor(vcov_mat2), caption = "Marginal Correlation Matrix", digits = 3)
+```
+
+Marginal variance-covariance matrix shows variability in measures increases across the three visits.  All covariances are positive again indicating individuals with higher measures at one visit will have higher measures at the other visits.  Matrix again shows measurements taken closer together tend to have stronger correlation.
+
+### Compound-Symmetry versus Autoregressive correlation (nonnested models)
+
+Compound symmetry and AR(1) models are compared using AIC to evaluate relative fit.
+
+```{r morecomp, warning=FALSE, echo=FALSE, message=FALSE}
+kable(AIC(fm12.1, fm12.2))
+```
+
+AIC values indicate the compound symmetry model M12.1 provides a better fit than the autoregressive model M12.2 with AIC of 65754.65 and 65911.8 respectively.  Compound symmetry correlation structure is preferred.
+
+## General Correlation Model (M12.3)
+
+A general correlation structure is fitted to allow each pair of measure occasions to have a different correlation.
+
+### Model Fitting and AIC
+
+```{r fitagainit, warning=FALSE, message=FALSE}
+fm12.3 <- update(fm12.2, correlation = corSymm(form = ~visit|subjid), data = longway_model)
+```
+
+```{r aicModz, warning=FALSE, echo=FALSE, message=FALSE}
+kable(AIC(fm12.1, fm12.2, fm12.3))
+```
+
+AIC indicates the general correlation structure provides the best fit with the lowest AIC of 65747.22.  The improved fit justifies the use of additional parameters and M12.3 is preferred over the compound symmetry and autoregressive structures.
+
+### Confidence Intervals for Correlation Parameters
+
+```{r moremorecredz, warning=FALSE, echo=FALSE, message=FALSE}
+intervals(fm12.3, which = "var-cov")
+```
+
+All three correlations are positive and suggest moderate positive relationships across visits.  Variance function shows females have greater variability than males.  Results again show positive correlations across visits and greater variability among females than males.
+
+### Estimated Marginal Variance-Covariance Structure
+
+```{r morevarzz, warning=FALSE, echo=FALSE, message=FALSE}
+fm12.3vcov <- getVarCov(fm12.3, individual = "2")
+nms <- c("Visit 1", "Visit 2", "Visit 3")
+dnms <- list(nms, nms)
+dimnames(fm12.3vcov) <- dnms
+fm12.3vcov
+
+fm12.3cor <- cov2cor(fm12.3vcov)
+print(fm12.3cor, corr = TRUE, stdevs = FALSE)
+```
+
+Increased variability across visits.  Matrix shows same interpretations as previous matrices.  The structure allows correlations to differ across visits while maintaining positice assocaitions between repeated measures.
+
+## Comparison of Correlation Structures
+
+### AR(1) versus General Correlation Structure
+
+LR test is used to compare AR(1) and general correlation structures directly.
+
+```{r ar1meow, warning=FALSE, echo=FALSE, message=FALSE}
+anova(fm12.2, fm12.3)
+```
+
+LR test shows a statistically significant difference between the AR(1) and general correaltion structures (LR = 168.57, p < 0.0001).  Reject the null that the AR(1) structure can adequately describe the correlations.  General correlation structure is again preferred over AR(1).
+
+### Power of Time versus Timpoint Specific Variance
+
+```{r powaa, warning=FALSE, echo=FALSE, message=FALSE}
+fmA.vc <- update(fm12.3, weights = varIdent(form = ~1|visit.f))
+AIC(fm12.3, fmA.vc)
+```
+
+The power of time variance function M12.3 is again preferred over the timepoint specific variance function MA.vc with AIC values 65727.22 and 65775.01 respectively.  
+
+# 7. Model Diagnostics and Fixed Effects
+
+After evaluating variance and covariance structures M12.3 is used to examine residual diagnostics and evaluate fixed effects.
+
+## Residual Diagnostics
+
+### Raw Residuals
+
+```{r newkitty, warning=FALSE, echo=FALSE, message=FALSE}
+panel.bwxplot0 <- function(x, y, subscripts, ...)
+{
+  panel.grid(h = -1)
+  panel.stripplot(x, y, col = "grey", ...)
+  panel.bwplot(x, y, pch = "|", ...)
+}
+
+bwplot(resid(fm12.3) ~ visit.f | sex.f, panel = panel.bwxplot0, ylab = "Residuals", data = longway_model)
+```
+
+Raw residuals box plot shows slight increase in range by visit for females but overall about the same for both.  This aligns with previous assessments where females are more strongly correlated with the means.  Males have stronger dispersion in the tails than females and slightly shorter inter quartile ranges.  Appear to be primarily scattered around zero and no clear patterns or distinct unequal variances indicating our assumptions are valid.
+
+### Pearson Residuals
+
+```{r mrPear, warning=FALSE, echo=FALSE, message=FALSE}
+plot(fm12.3, main = "Overall Pearson Residuals")
+plot(fm12.3, resid(., type = "pearson") ~ fitted(.) | visit.f, main = "Pearson Residuals by Visit")
+
+stdres.plot <- plot(fm12.3, resid(., type = "pearson") ~ jitter(YearsFromV1) | sex.f, adj = c(-.3, .5), grid = FALSE, main = "Pearson Residuals by Sex")
+
+plot(update(stdres.plot, grid = "h"))
+```
+Overall residuals show general distribution around zero across the range of fitted values.  No strong trend.  By visit, residuals appear generally similar across the three visits.  Residuals are generally distributed around zero.  No obvious trends.  Pearson residual plots by sex show they are generally distributed around zero for both females and males.  Both groups demonstrate a relatively similar range of residual values though males appear to have a little more dispersion compared to females.  Overall there is no substantially different model fit by visit or sex.
+
+### Normalized Residuals
+
+```{r boxezandstuffz, warning=FALSE, echo=FALSE, message=FALSE}
+bwplot(resid(fm12.3, type = "normalized") ~ visit.f | sex.f, panel = panel.bwxplot0, data = longway_model)
+
+qqnorm(fm12.3, ~resid(., type = "normalized") | visit.f)
+```
+
+Normalized residuals appear evenly spread around zero with no strong patterns or trends.  Better fit than raw residuals for both sexes but stronger dispersion in males than the raw residuals plot.  No violation of normality assumptions.  Q-Q plot by visit shows no normality assumptions are violated.
+
+## Sequential F-Tests for Fixed Effects
+
+Sequential F-tests are performed to evaluate the contribution of visit, sex, and their interaction to the mean structure of model M12.3.
+
+```{r ftestzz, warning=FALSE, echo=FALSE, message=FALSE}
+anova(update(fm12.3, method = "ML"))
+```
+
+Results indicate visit, sex, and their interaction are all significant predictors of systolic blood pressure.  There is an indication that outcomes will different signifcantly across three visits suggesting that measurements change over time.  Main effect for sex indicated that outcomes differ significantly between females and males when averaged across visits.  The interaction between sex and visit also showed significant.  This suggests the pattern of change in the outcome across visits differs between females and males.  This means the difference between females and males was not consistent across all three visits.
+
+## Comparison of Fixed-Effect Structures
+
+### Model Specifications
+
+```{r theLRgame, warning=FALSE, message=FALSE}
+lm1a.form <- formula(sbp ~ visit.f + sex.f + visit.f:sex.f)
+fm12.3a <- update(fm12.3, lm1a.form, method = "ML", data = longway_model)
+
+lm2.form <- formula(sbp ~ YearsFromV1 + sex.f + sex.f:YearsFromV1)
+fm12.4 <- update(fm12.3, lm2.form, method = "ML", data = longway_model)
+
+lm3.form <- update(lm2.form, . ~ . - sex.f:YearsFromV1)
+fm12.5 <- update(fm12.3, lm3.form, method = "ML", data = longway_model)
+```
+
+Model M12.3a assesses whether the pattern of SBP across study visits differs between males and females.  It allows SBP to change differently at each visit for each sex.  Model M12.4  assesses if the rate of change for SBP over time is different between males and females.  It assumes a linear relationship between continuous time and SBP and includes the time by sex interaction.  Model M12.5  assesses whether SBP changes over time at the same rate for females and males.  It allows average SBP levels to vary by sex but assumes a common linear rate of change with continuous time.
+
+### Likelihood Ratio Test for the Time by Sex interaction
+
+The linear model containing the interaction between sex and time was compared to a model without the interaction to evaluate whether the interaction improves model fit.
+
+```{r LRbee, warning=FALSE, echo=FALSE, message=FALSE}
+kable(AIC(fm12.3a, fm12.4))
+LRintRes <- as.data.frame(anova(fm12.4, fm12.5))
+LRintRes$call <- NULL
+kable(LRintRes)
+```
+
+The LR test compared M12.4 to M12.5 to determine whether the time by sex interaction significantly improved model fit.  The interaction was not significant (L.Ratio 2.78, p = 0.0952) suggesting there is not enough evidence to conclude that the rate of SBP change differs between males and females over time.
+
+Model M12.3a had the lowest AIC of 65748.33 suggesting the best relative fit among the three models.  This shows that treating visit as a categoricable variable may capture SBP better over time than assuming a linear relationship.
+
+### Sequential F-Tests for the Simplified Mean Model
+
+Sequential F-tests were ferformed to evaluate the remaining fixed effects in the simplified linear time model.  Although M12.5 was not the best performing, further evaluations provide insight as to the simplified effects.
+
+```{r LRbsjdh, warning=FALSE, echo=FALSE, message=FALSE}
+anova(fm12.5)
+```
+
+Sequential F tests indicate that both time and sex are statistically significant predictors of SBP.  There is a suggestion that SBP changes significantly over time and that there is an overall difference in SBP between females and males after accounting for time.
+
+## Model Variance-Covariance Structure
+
+Estimated marginal variance-covariance and correaltion matrices were examined for the simplified mean model.
+
+```{r slap, warning=FALSE, echo=FALSE, message=FALSE}
+fm12.5vcov <- getVarCov(fm12.5, individual = "2")
+dimnames(fm12.5vcov) <- dnms
+fm12.5vcov
+
+fm12.5cor <- cov2cor(fm12.5vcov)
+print(fm12.5cor, corr = TRUE, stdevs = FALSE)
+```
+
+The marginal variance-covariance matrix shows SBP variability increases across visits with the highest occurring at visit 3 (386.88) and the lowest at visit 1 (244.94).  Positive covariances between visits indicate SBP measures tend to vary together across repeated measures.  The marginal correlation matrix shows positive correlations between SBP measures through all three visits.  This indicates again individuals who have higher SBP at one visit tend to have higher SBP at the other visits.
+
+# 8. Final Model and Results
+
+## Model Selection Summary
+
+The final model was selected by comparing variance structures, correlation structures, and the fixed effects specifications.  The general correlation structure M12.3 provided the best fit among the correlation models while allowing heterogeneous variance accounting for differences in residual variation across visits and sexes.  The categorical model with a sex by visit interaction M12.3a had the lowest AIC of the fixed effects models considered.  Therefore the preferred model accounts for differences in SBP across visits and sexes while allowing repeated measures to be correlated and residual variability to differ.
+
+## Interpretation of Fixed Effects
+
+The sequential F tests indicated that visit, sex, and their interaction were all significant predictors of SBP.  There is evidence to suggest that SBP changes across all three visits and differs between female and male participants.  There is also an indication that the pattern of change in SBP across visits is not the same between sexes.  This suggests the differences between female and male subjects should be interpreted separate across the visits,
+
+## Interpretation of Variance-Covariance Structure
+
+The variance-covariance structure indicates there is an increase in variability in SBP accumulating at visit 3.  Positive correlations overall suggest those with higher SBP at any visit will have a higher SBP at other visits.  The estimated variance function parameters were larger for females than males suggesting that there is a stronger relationship between fitted SBP and residual variability for females.  The findings support the accountance of both heterogeneous variance and the within subject correlation.
+
+## Overall Findings
+
+SBP changed significantly over time and differed by sex.  The significant interaction term indicates the longitudinal changes were not consistent between sexes.  Repeated measures were positively correlated and residual variability increased across the visits.  Accounting for the characteristics provided a better depiction of the longitudinal data rather than assuming constant variance and independent observations.
+
+# 9. Conclusion
+
+This project examines longitudinal changes in systolic blood pressure and assesses whether these changes are different between female and male participants in the Jackson Heart Study.  Results indicate SBP changes significantly across visits and differed between sexes and followed different patterns of changes between females and males.  Repeated measures are positively correlated within individuals and residual variability increased across the three visits.  This demonstrates the importance of accounting for heterogeneous variance and the within subject correlations.  Overall the selected modeling approach provided a more appropriate display of the data and exemplified why it is necessary to consider both time and sex when evaluating changes in systolic blood pressure.

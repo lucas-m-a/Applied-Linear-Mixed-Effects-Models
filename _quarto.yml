@@ -1,13 +1,21 @@
 project:
   type: website
-
+  render:
+    - index.qmd
+    - project1.qmd
+    - project2.qmd
 website:
   title: "Applied-Linear-Mixed-Effects-Models"
   navbar:
     left:
       - href: index.qmd
         text: Home
+      - href: project1.qmd 
+        text: Project 1
+      - href: project2.qmd 
+        text: Project 2
       - about.qmd
+      
 
 format:
   html:

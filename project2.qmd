@@ -1,0 +1,699 @@
+---
+title: "Applied-Linear-Mixed-Effects-Models"
+subtitle: "Project 2"
+author: "Lucas Alderfer"
+bibliography: citations.bib
+editor: source
+execute:
+  warning: false
+  message: false
+---
+
+# 1. Modeling Objectives
+
+```{r libraries, warning=FALSE, message=FALSE, include=FALSE}
+library(tidyverse)
+library(readr)
+library(lattice)
+library(knitr)
+library(dplyr)
+library(psych)
+library(nlme)
+library(broom)
+library(RLRsim)
+library(lme4)
+library(reshape)
+library(ggplot2)
+```
+
+```{r data, echo=FALSE, warning=FALSE, message=FALSE, include=FALSE}
+analysis1 <- read_csv("G:/.shortcut-targets-by-id/1tq5G_UrV2_qbv2NCEdtjrFOH7Vjyuz0H/JHS data/analysis1.csv")
+analysis2 <- read_csv("G:/.shortcut-targets-by-id/1tq5G_UrV2_qbv2NCEdtjrFOH7Vjyuz0H/JHS data/analysis2.csv")
+analysis3 <- read_csv("G:/.shortcut-targets-by-id/1tq5G_UrV2_qbv2NCEdtjrFOH7Vjyuz0H/JHS data/analysis3.csv")
+```
+
+# 2. Data Preparation
+
+```{r fixingDiab3Cat, echo=FALSE, warning=FALSE, message=FALSE, include=FALSE}
+#fixing diab3cat
+
+#diab3cat 0 non, 1 pre, 2 diabetic
+diab_levels <- c(
+  "Non-Diabetic",
+  "Pre-Diabetic",
+  "Diabetic"
+)
+
+analysis1$diab3cat <- factor(
+  analysis1$diab3cat,
+  levels = diab_levels
+)
+
+analysis2$diab3cat <- factor(
+  analysis2$diab3cat,
+  levels = 0:2,
+  labels = diab_levels
+)
+
+analysis3$diab3cat <- factor(
+  analysis3$diab3cat,
+  levels = 0:2,
+  labels = diab_levels
+)
+
+kable(data.frame(A1 = unique(analysis1$diab3cat), A2 = unique(analysis2$diab3cat), A3 = unique(analysis3$diab3cat)), caption = "Diabetes Levels per Analysis")
+```
+
+```{r fixingdialysis, echo=FALSE, warning=FALSE, message=FALSE, include=FALSE}
+#fixing DialysisEver
+names(analysis2)[names(analysis2) == "dialysisEver"] <- "DialysisEver"
+
+analysis1$DialysisEver <- factor(
+  analysis1$DialysisEver,
+  levels = c("No", "Yes")
+)
+
+analysis2$DialysisEver <- factor(
+  analysis2$DialysisEver,
+  levels = c(0, 1),
+  labels = c("No", "Yes")
+)
+
+analysis3$DialysisEver <- factor(
+  analysis3$DialysisEver,
+  levels = c(0, 1),
+  labels = c("No", "Yes")
+)
+
+unique(analysis1$DialysisEver)
+unique(analysis2$DialysisEver)
+unique(analysis3$DialysisEver)
+```
+
+```{r longway, echo=FALSE, warning=FALSE, message=FALSE, include=FALSE}
+longway <- bind_rows(analysis1, analysis2, analysis3)
+kable(head(longway))
+```
+
+```{r checkingLongway, echo=FALSE, warning=FALSE, message=FALSE, include=FALSE}
+#checking longway
+longway %>%
+  group_by(subjid) %>%
+  summarise(n_visits = n_distinct(visit), .groups = "drop") %>%
+  count(n_visits)%>%
+  kable(caption = "Subjects by Visits")
+#all 2653 subjids were at all 3 visits
+
+longway %>%
+  count(subjid, visit) %>%
+  filter(n > 1)
+#no duplicate subjid visits
+
+longway %>%
+  select(subjid, visit, VisitDate, DaysFromV1, YearsFromV1) %>%
+  arrange(subjid, visit) %>%
+  head(12) %>%
+  kable(caption = "Combined Data Preview")
+```
+
+```{r checkingVariables, echo=FALSE, warning=FALSE, message=FALSE, include=FALSE}
+#in all 3
+commons <- Reduce(intersect, list(names(analysis1), names(analysis2), names(analysis3)))
+kable(commons, caption = "Variables Present in all 3 Analyses")
+
+#only in 1
+kable(setdiff(names(analysis1), union(names(analysis2), names(analysis3))), caption = "Variables unique to Analysis 1")
+
+#only in 2
+kable(setdiff(names(analysis2), union(names(analysis1), names(analysis3))), caption = "Variables unique to Analysis 2")
+
+#only in 3
+kable(setdiff(names(analysis3), union(names(analysis1), names(analysis2))), caption = "Variables unique to Analysis 3")
+
+#structure subj id -> a1 a2 a3
+```
+
+```{r longwayCommons, echo=FALSE, warning=FALSE, message=FALSE, include=FALSE}
+longway_com <- longway[, commons]
+longway_com <- arrange(longway_com, subjid)
+```
+
+```{r longway_model, echo=FALSE, warning=FALSE, message=FALSE, include=FALSE}
+longway_model <- longway_com %>% mutate(visit.f = factor(visit),sex.f = factor(sex)) %>%
+  filter(complete.cases(sbp, YearsFromV1, sex.f, HTN, age, BMI, visit.f)) 
+
+longway_model$subjid <- as.factor(longway_model$subjid)
+mean_years <- mean(longway_model$YearsFromV1, na.rm = TRUE)
+
+longway_model$YearsFromV1_c <- longway_model$YearsFromV1 - mean_years
+```
+
+# 3. Random-Intercept Linear Mixed-Effects Model
+
+## Initial Random-Intercept Model (M16.1)
+
+```{r sixTone}
+lm2.form <- formula(sbp ~HTN + YearsFromV1_c + sex.f + sex.f:YearsFromV1_c)
+fm16.1 <- lme(lm2.form, random = ~1|subjid, data = longway_model)
+fm16.1_fixed <- fm16.1
+
+fm16.1_fixed$data <- as.data.frame(fm16.1$data[, c("sbp", "HTN","YearsFromV1_c","sex.f","subjid")])
+printCoefmat(summary(fm16.1)$tTable, has.Pvalue = TRUE, P.values = TRUE)
+```
+
+hypertension and male sex were associated with higher SBP. time and the time by sex interaction not significant
+
+## Subject Grouping and Model Hierarchy
+
+```{r dataGru}
+getGroupsFormula(fm16.1)
+str(grpF <- getGroups(fm16.1))
+grpF[1:17]
+levels(grpF)[1:5]
+range(xtabs(~grpF))
+```
+
+## Estimated Random-Effects Variance (D Matrix)
+
+```{r dMatre}
+getVarCov(fm16.1, individual = "2")
+VarCorr(fm16.1)
+```
+
+random intercept variance was 97.84 SD = 9.89 showing differences in baseline SBP between subjects
+
+## Conditional Residual Variance (R Matrix)
+
+```{r rMatre}
+getVarCov(fm16.1, type = "conditional", individual = "2")
+```
+
+residual variance was 167.43 SD = 12.94 with no conditional residual correlation assumed between visits
+
+## Marginal Variance-Covariance and Correlation Matrices
+
+```{r marginVar}
+fm16.1cov <- getVarCov(fm16.1, type = "marginal", individual = "2")
+cov2cor(fm16.1cov[[1]])
+```
+
+marginal correlation between each pair of visits approximately 0.369
+
+# 4. Modeling Heterogeneous Residual Variance
+
+## Exponential Variance Function (M16.2)
+
+```{r sixTtwo}
+fm16.2 <- update(fm16.1, weights = varExp(form = ~ YearsFromV1_c), data = longway_model)
+```
+
+M16.2 allows residual variance to change exponentially over time
+
+## Variance-Covariance Structure for M16.2
+
+```{r drvMatre}
+VarCorr(fm16.2)
+getVarCov(fm16.2, type = "conditional", individual = "2")
+
+fm16.2cov <- getVarCov(fm16.2, type = "marginal", individual = "2")
+cov2cor(fm16.2cov[[1]])
+```
+
+Residual standard deviations increased across visits from 10.96 to 14.88
+
+## Residual Diagnostics for M16.2
+
+Residual plots and Q-Q plots used to check model fit, variability, and normality
+
+```{r residPlott}
+plot(fm16.2)
+```
+
+Centered around zero no grouping
+
+### Pearson Residuals Over Time and by Sex
+
+```{r pBpP}
+plot(fm16.2, resid(., type = "pearson") ~ YearsFromV1_c | sex.f)
+bwplot(resid(fm16.2, type = "p") ~ visit.f | sex.f, data = longway_model)
+```
+
+Centered around zero no grouping
+
+### Normal Q-Q Plots of Residuals and Random Effects
+
+```{r qqNorma}
+qqnorm(fm16.2, ~resid(.) | visit.f)
+qqnorm(fm16.2, ~ranef(.))
+```
+
+Approximately normal no assumptions violated
+
+## Identification of Potentially Outlying Residuals
+
+```{r outlyinglist}
+id <- 0.05
+outliers.idx <- within(longway_model, {
+  resid.p <- resid(fm16.2, type = "pearson")
+  idx <- abs(resid.p) > -qnorm(id/2)
+})
+
+outliers <- subset(outliers.idx, idx)
+nrow(outliers)
+head(outliers$subjid)
+```
+
+254 observations had absolute Pearson residuals above the 5% cutoff
+
+## Population-Level and Subject-Specific Predictions
+
+```{r augPreddy}
+prediction_data <- expand.grid(YearsFromV1_c = seq(min(longway_model$YearsFromV1_c, na.rm = TRUE),
+    max(longway_model$YearsFromV1_c, na.rm = TRUE), length.out = 100), HTN = unique(longway_model$HTN),
+  sex.f = levels(longway_model$sex.f))
+
+prediction_data$predicted <- predict(fm16.2, newdata = prediction_data, level = 0)
+
+longway_model$predicted <- as.numeric(predict(fm16.2, level = 1))
+
+p1 <- ggplot(prediction_data, aes(x = YearsFromV1_c + mean_years,y = predicted, color = factor(HTN), linetype = sex.f, group = interaction(HTN, sex.f))) +
+  geom_line(linewidth = 1) +
+  labs(title = "Marginal Predictions", x = "Years From Visit 1", y = "Predicted Systolic Blood Pressure", color = "HTN", linetype = "Sex") +
+  theme_minimal()
+
+p2 <- ggplot(longway_model, aes(x = YearsFromV1_c, y = predicted, group = subjid)) +
+  geom_line(alpha = 0.15, color = "thistle") +
+  geom_point(aes(y = sbp), alpha = 0.10) +
+  labs(title = "Subject-Specific Predictions", x = "Years From Visit 1", y = "Systolic Blood Pressure") +
+  theme_minimal()
+
+print(p1)
+print(p2)
+```
+
+plots compare population-level predictions with subject-specific predicted SBP trajectories
+
+# 5. Modeling Random-Effects Structures
+
+## Random-Intercept and Random-Slope Model (M16.3)
+
+```{r hatDmatre}
+fm16.3 <- lme(fixed = lm2.form, random = ~1 + YearsFromV1_c | subjid,data = longway_model, method = "REML", control = lmeControl(maxIter = 100, msMaxIter = 200, niterEM = 50, opt = "optim", optimMethod = "BFGS"))
+getVarCov(fm16.3, individual = "2")
+intervals(fm16.3, which = "var-cov")
+```
+
+random intercept and slope SDs were 10.05 and 0.83 with strong positive estimated correlation of 0.82
+
+## Random-Effects Model with Independent Intercept and Slope (M16.4)
+
+```{r ciPara}
+fm16.4 <- update(fm16.3, random = list(subjid = pdDiag(~ YearsFromV1_c)), data = longway_model)
+intervals(fm16.4)
+```
+
+M16.4 estimated separate random intercept and slope variances while assuming they were independent
+
+## Testing the Random-Effects Covariance Structure
+
+```{r thetaBun}
+anova(fm16.4, fm16.3)
+```
+
+LR test compared correlated and independent random-effects structures fm16.3 Better fit lower AIC
+
+## Simplified Fixed-Effects Model (M16.5)
+
+```{r fixMelb}
+lm3.form <- formula(sbp ~ HTN + YearsFromV1_c + sex.f)
+fm16.5 <- update(fm16.4, fixed = lm3.form, data = longway_model)
+summary(fm16.5)$tTable
+
+intervals(fm16.5, which = "var-cov")
+```
+
+M16.5 hypertension, time, and sex were significant predictors of SBP
+
+## Variance-Covariance Structure for M16.5
+
+```{r matreDRV}
+VarCorr(fm16.5)
+getVarCov(fm16.5, type = "conditional", individual = "2")
+
+fm16.5cov <- getVarCov(fm16.5, type = "marginal", individual = "2")
+cov2cor(fm16.5cov[[1]])
+```
+
+M16.5 estimates random intercept and slope SDs of 10.00 and 0.68 with residual SD of 12.66. Marginal correlations between visits ranged from 0.347 to 0.380
+
+# 6. Alternative Residual Variance Structures and Model Comparison
+
+## Timepoint-Specific Residual Variance Model (M16.6)
+
+```{r fitM166}
+fm16.6 <- update(fm16.3, weights = varIdent(form = ~1 | visit.f))
+```
+
+M16.6 allows residual variance to differ across the three visits
+
+## Likelihood-Ratio Test for the Variance Function
+
+```{r remlLRvar}
+anova(fm16.3, fm16.6)
+```
+
+test evaluats whether visit-specific residual variances improved model fit. M16.6 better fit lower AIC
+
+## AIC Comparison of Candidate Models
+
+```{r akaike}
+AIC(fm16.1, fm16.2, fm16.3, fm16.4)
+fm16.4ml <- update(fm16.4, method = "ML")
+fm16.5ml <- update(fm16.5, method = "ML")
+anova(fm16.4ml, fm16.5ml)
+```
+
+AIC used to compare candidate models.  M16.3 best fit lowest AIC
+
+# 7. Testing the Random-Effects Structure Using REML
+
+## Testing for the Presence of Random Intercepts
+
+### Mixture Chi-Square Approximation
+
+```{r REMLxD}
+vis.gls1a <- gls(lm2.form, data = longway_model)
+anova.res <- anova(vis.gls1a, fm16.1)
+
+(anova.res[["p-value"]][2])/2
+```
+
+mixture chi square test strongly supports including random intercepts
+
+### Simulation-Based Test Using exactRLRT()
+
+```{r leftleftleft}
+RLRsim::exactRLRT(fm16.1_fixed, nsim = 100)
+```
+
+exact RLRT also strongly supports random intercepts
+
+## Testing for Random Slopes
+
+```{r REMLxDslopez}
+fm16.7 <- update(fm16.4, weights = NULL, data = longway_model)
+```
+
+M16.7 adds subject specific time slopes to the random-effects structure
+
+### Mixture Chi-Square Approximation
+
+```{r chichiM}
+an.res <- anova(fm16.1, fm16.7)
+RLRT <- an.res[["L.Ratio"]][2]
+
+.5*pchisq(RLRT, 1, lower.tail = FALSE) + .5*pchisq(RLRT, 2, lower.tail = FALSE)
+```
+
+mixture chi square test supports random slopes
+
+### Simulation-Based Test Using exactRLRT()
+
+```{r exactamundo}
+mAux <- update(fm16.1, random = ~0 + YearsFromV1_c | subjid, data = longway_model)
+
+rlrt_vars <- c("sbp", "HTN", "YearsFromV1_c", "sex.f", "subjid")
+
+mAux_fixed <- mAux
+m0_fixed <- fm16.1
+mA_fixed <- fm16.7
+
+mAux_fixed$data <- as.data.frame(mAux$data[, rlrt_vars, drop = FALSE])
+m0_fixed$data <- as.data.frame(fm16.1$data[, rlrt_vars, drop = FALSE])
+mA_fixed$data <- as.data.frame(fm16.7$data[, rlrt_vars, drop = FALSE])
+
+sum(!complete.cases(mAux_fixed$data))
+sum(!complete.cases(m0_fixed$data))
+sum(!complete.cases(mA_fixed$data))
+
+c(mAux = nobs(mAux_fixed), m0 = nobs(m0_fixed), mA = nobs(mA_fixed))
+
+stopifnot(
+  identical(mAux_fixed$data$subjid, m0_fixed$data$subjid),
+  identical(m0_fixed$data$subjid, mA_fixed$data$subjid),
+  all(complete.cases(mAux_fixed$data)),
+  all(complete.cases(m0_fixed$data)),
+  all(complete.cases(mA_fixed$data)))
+
+RLRsim::exactRLRT(m = mAux_fixed, m0 = m0_fixed, mA = mA_fixed, nsim = 100)
+```
+
+exact RLRT return p less than 0.001 also supporting random slopes
+
+### Simulated Null Distribution
+
+```{r eggshellWhite}
+vis.lme2.sim <- simulate(fm16.1, m2 = fm16.7, nsim = 50)
+plot(vis.lme2.sim, df = c(1,2), abline = c(0,1,lty = 2))
+```
+
+# 8. Fitting Mixed-Effects Models Using lme4
+
+## Random-Intercept Model Using lmer() (M16.1)
+
+```{r iwannakno}
+fm16.1mer <- lmer(sbp ~ HTN + YearsFromV1_c*sex.f + (1|subjid), data = longway_model)
+print(fm16.1mer, corr = FALSE)
+```
+
+lmer() estimates nearly identical to earlier lme() estimates
+
+## Correlation Matrix of Fixed-Effects Estimates
+
+```{r whatsinurhead}
+vcovb <- vcov(fm16.1mer)
+corb <- cov2cor(vcovb)
+nms <- abbreviate(names(fixef(fm16.1mer)), 5)
+rownames(corb) <- nms
+corb
+```
+
+fixed effect correlation matrix shows relationships among the estimated regression coefficients
+
+## Estimated Variance Components
+
+```{r varComps}
+VarCorr(fm16.1mer)
+sgma <- sigma(fm16.1mer) #sigma hat
+```
+
+random intercept SD was 9.89, and the residual SD was 12.94
+
+## Marginal Variance-Covariance Matrix
+
+```{r margeSimpson}
+A <- getME(fm16.1mer, "A") #A
+I.n <- Diagonal(ncol(A)) # I_n
+V <- sgma^2 * (I.n + crossprod(A)) # V = sigma^2(I_n +A'A)
+str(getME(fm16.1mer, "flist"))
+# V[3:6, 3:6]
+```
+
+marginal covariance matrix combines subject level and residual variability
+
+# 9. Fixed-Effects Inference Using lmer()
+
+## Approximate Marginal t-Tests
+
+```{r soulmate}
+coefs <- coef(summary(fm16.1mer))
+ddf <- c(631, 231, 631, 231, 631) #denominator df
+pT <- 2* (1 - pt(abs(coefs[, "t value"]), ddf))
+tTable <- cbind(coefs, ddf, pT)
+printCoefmat(tTable, P.values = TRUE, has.Pvalue = TRUE)
+```
+
+Hypertension and sex were significant. time and the time by sex interaction were not significant
+
+## Sequential F-Tests
+
+```{r glory}
+dtaov <- anova(fm16.1mer)
+
+ddf1 <- ddf[-1]
+within(dtaov, {
+  `Pr(>F)` <- pf(`F value`, 1, ddf1, lower.tail = FALSE)
+  denDf <- ddf1
+})
+```
+
+Sequential F-tests found significant effects for hypertension time and sex but not interaction
+
+# 10. Simulation-Based Inference for M16.1
+
+## Simulating Responses from the Fitted Model
+
+```{r whatthey}
+merObject <- fm16.1mer
+simD1 <- simulate(merObject, nsim = 50)
+SimD1summ <- apply(simD1, 2, function(y){
+  auxFit <- refit(merObject, y)
+  summ <- summary(auxFit)
+  beta <- fixef(auxFit)
+  Sx <- getME(auxFit, "theta")
+  sgma <- sigma(auxFit)
+  list(beta = beta, ST = Sx, sigma = sgma)
+})
+```
+
+Fifty datasets were simulated from the fitted random intercept model
+
+## Extracting Fixed-Effects and Variance-Component Estimates
+
+```{r allsaid}
+betaE <- sapply(SimD1summ, FUN = function(x) x$beta)
+STe <- sapply(SimD1summ, FUN = function(x) x$ST)
+sigmaE <- sapply(SimD1summ, FUN = function(x) x$sigma)
+```
+
+Fixed effect and variance component estimates collected from the simulated datasets
+
+## Simulation-Based Summary Statistics
+
+```{r madeusad}
+betaEm <- apply(betaE, 1, mean)
+betaEq <- apply(betaE, 1, FUN = function(x) quantile(x, c(0.5, 0.025, 0.975)))
+ptE <- apply(betaE, 1, FUN = function(x){
+  prb <- mean(x > 0)
+  2 * pmax(0.5/ncol(betaE), pmin(prb, 1 - prb))
+})
+cbind(betaEm, t(betaEq), ptE)
+```
+
+Simulated estimates support positive effects for hypertension and sex while time and the interaction vary around zero
+
+## Simulation-Based Variance-Component Summaries
+
+```{r whatmadeuMad}
+d11E <- STe * sigmaE
+rndE <- rbind(d11E, sigmaE)
+rndEm <- rowMeans(rndE)
+rndEq <- apply(rndE, 1, FUN = function(x) quantile(x, c(0.5, 0.025, 0.975)))
+cbind(rndEm, t(rndEq))
+```
+
+Average simulated SDs were 9.92 for random intercepts and 12.92 for residual errors
+
+## Density Plots of Simulated Parameter Estimates
+
+```{r iwannaYea}
+require(reshape)
+names(sigmaE) <- names(STe) <- NULL
+parSimD1 <- rbind(betaE, ST1 = STe, sigma = sigmaE)
+parSimD1t <- data.frame(t(parSimD1), check.names = FALSE)
+parSimD1s <- subset(parSimD1t, select = -`(Intercept)`)
+densityplot(~value | variable, data = melt(parSimD1s), scales = list(relation = "free"), plot.points = FALSE)
+detach(package:reshape)
+```
+
+Density plots display the simulated distributions of the model's parameter estimates
+
+# 11. Additional Tests for Random Intercepts and Random Slopes
+
+## Additional Random-Intercept Test for M16.1
+
+```{r iwannaKnowWhat}
+lm2.form <- sbp ~ HTN + YearsFromV1_c + sex.f + sex.f:YearsFromV1_c
+vis.lm2 <- lm(lm2.form, data = longway_model)
+RLRTstat <- -2 * as.numeric(logLik(vis.lm2, REML = TRUE) - logLik(fm16.1mer))
+0.5 * pchisq(RLRTstat, 1, lower.tail = FALSE)
+```
+
+additional LR test strongly supports including random intercepts
+
+```{r rightRight}
+require(RLRsim)
+exactRLRT(fm16.1mer, nsim = 100)
+```
+
+exact RLRT also supported random intercepts
+
+```{r instrumental}
+lm2sim <- simulate(vis.lm2, nsim = 50)
+RLRTstatSim <- apply(lm2sim, 2, function(y){
+  dfAux <- within(longway_model, sbp <- y)
+  lm0 <- lm(formula(vis.lm2), data = dfAux)
+  llik0 <- as.numeric(logLik(lm0, REML = TRUE))
+  llikA <- as.numeric(logLik(refit(fm16.1mer, y)))
+  RLRTstat <- -2 * (llik0 - llikA)
+})
+mean(RLRTstat <= RLRTstatSim) #empirical p value
+```
+
+None of the 50 simulated statistics exceed the observed statistic giving empirical p value of 0
+
+## Random-Slope Model Using lmer() (M16.7)
+
+```{r uhuh}
+fm16.2mer <- lmer(sbp ~ HTN + YearsFromV1_c + sex.f + sex.f:YearsFromV1_c + (1 | subjid) + (0 + YearsFromV1_c | subjid), data = longway_model)
+summ <- summary(fm16.2mer)
+coef(summ)
+unlist(VarCorr(fm16.2mer))
+sigma(fm16.2mer)
+```
+
+M16.7 estimates random intercept variance of 99.92 random slope variance of 0.445 and residual SD of 12.66
+
+## Testing the Fixed time by sex Interaction
+
+```{r uKnowitaintRight}
+fm16.2aux <- update(fm16.2mer, . ~ . - sex.f:YearsFromV1_c)
+anova(fm16.2aux, fm16.2mer)
+```
+
+interaction was not significant
+
+## Testing the Need for Random Slopes
+
+### Mixture Chi-Square Approximation
+
+```{r feltStupid}
+RML0 <- logLik(fm16.1mer)
+RMLa <- logLik(fm16.2mer)
+RLRTstat <- -2 * as.numeric(RML0 - RMLa)
+.5 * pchisq(RLRTstat, 1, lower.tail = FALSE) + .5 * pchisq(RLRTstat, 2, lower.tail = FALSE)
+```
+
+mixture chi square test supports random slope
+
+### Simulation-Based Test Using exactRLRT()
+
+```{r imnotFoolinAround}
+require(RLRsim)
+mAux <- lmer(sbp ~ HTN + YearsFromV1_c + sex.f + sex.f:YearsFromV1_c + (0 + YearsFromV1_c | subjid), data = longway_model)
+exactRLRT(m = mAux, m0 = fm16.1mer, mA = fm16.2mer, nsim = 100)
+```
+
+exact RLRT supported random slopes
+
+# 12. Final Model Assessment and Conclusions
+
+## Summary of Model Comparisons
+
+Random intercepts were strongly supported by the likelihood-ratio tests. Random slopes were also supported by mixture chi square and exact RLRT tests. M16.2 shows increasing residual variability across visits. M16.3 best fit
+
+## Interpretation of Fixed Effects
+
+Hypertension consistently associated with higher SBP. Males had higher SBP than females. Time not significant in M16.1. After removing time by sex interaction in M16.5 the time effect was significant. time by sex interaction not statistically significant.
+
+## Interpretation of Variance Components
+
+Random intercept variance shows differences in baseline SBP between subjects. Random slope variance shows differences in SBP changes over time. The correlated random effects model estimated a strong positive intercept slope correlation. Residual variability appears to increase across visits in M16.2
+
+## Comparison of lme() and lmer() Results
+
+Both methods produced nearly identical fixed effect estimates. Both estimate similar random intercept and residual standard deviations. results suggest the two packages produce consistent estimates for the random intercept model
+
+## Overall Conclusion
+
+SBP differs between subjects supporting the use of random intercepts. Subjects also showed variation in  SBP changes over time supporting random slopes. Hypertension and sex were important predictors of SBP. time by sex interaction  not supported by the model results. mixed effects models appropriate for accounting for differences between subjects and repeated measurements.  Support for hierarchical 
