@@ -11,6 +11,8 @@ execute:
 
 # 1. Modeling Objectives
 
+The primary objective is to use the Jackson Heart Study Data to analyze predictors and their relationship with systolic blood pressure while considering the repeated measures from each subject for the three visits.  Multiple measures of systolic blood pressure from the same subject over time means that the observations can not be treated as independent and that measures from one subject would be more closely related to other measures from the same subject rather than other subjects' measures.  Linear mixed-effects models are therefore used to account for the potential correlation among repeated observations and to assess any differences in SBP for both the between and within subject groups over time. The analysis first examines the relationship between hypertension status, sex, and the years since visit 1 and systolic blood pressure.  A time by sex interaction was originally included to assess whether SBP was changing at a different rate for males and females.  Random intercept models were evaluated to determine whether the subjects had different underlying SBP levels at baseline measures.  Random slope models were then evaluated to assess if participants also differed in their individual rates of change over time. Residual variance was also evaluated to determine whether it remained constant across the visits.  The analysis compares models with constant residual variance to models that allow residual variability to change continuously over time or to differ across specific visits.  These comparisons help determine whether the standard model assumptions will adequately describe the variability in the data. Model fit, residual diagnostics, likelihood ratio tests, and simulation procedures are used to evaluate the competing models to find the most informative. The overall goal is to identify a potential model structure that will both appropriately represent the relationships between the predictors and systolic blood pressure, while also accounting for both the within participant correlations and the variation in individual SBP trajectories.
+
 ```{r libraries, warning=FALSE, message=FALSE, include=FALSE}
 library(tidyverse)
 library(readr)
@@ -33,6 +35,8 @@ analysis3 <- read_csv("G:/.shortcut-targets-by-id/1tq5G_UrV2_qbv2NCEdtjrFOH7Vjyu
 ```
 
 # 2. Data Preparation
+
+The analysis uses the long format structured longway_model dataset. The data is formed from combining datasets analysis1, analysis2, and analysis3 and subsetting for the complete cases of the used variables and their transformed counterparts. Each row represents an individual participant's SBP measurement at an observed visit. Participants can contribute multiple observations, with subjid identifying the individual each observation belongs to. This structure allows the repeated measurements to be modeled as observations nested within participants. The primary outcome variable is systolic blood pressure (sbp). The predictor variables include hypertension status (HTN), time since Visit 1 (YearsFromV1_c), and sex (sex.f). The factorized variable visit.f was also used when evaluating models that allowed the residual variance to differ by visit. The time since visit 1 variable was centered, which made the model intercept interpretable as the expected SBP for an individual at the centered time point. Centering time also helped with the interpretation and estimation of the main effects and interaction terms and allowed for computation efficiency. The dataset contains 7,873 observations from 2,653 participants. The subject grouping assessments show that participants contributed between one and three observations.  The subject identifier was treated as a grouping variable so that the models could account for the dependence among measurements from the same person. For the categorical predictors, the model output used females and participants without hypertension as the reference categories. The coefficient for HTNYes represented the estimated difference in SBP between participants with and without hypertension while the coefficient for sex.fMale represented the estimated difference between males and females. The random effects testing procedures confirmed that the auxiliary and comparison models contained the same observations and subject identifiers. Maintaining the same analytic sample was particularly important when comparing models using likelihood-ratio tests.
 
 ```{r fixingDiab3Cat, echo=FALSE, warning=FALSE, message=FALSE, include=FALSE}
 #fixing diab3cat
@@ -161,7 +165,7 @@ fm16.1_fixed$data <- as.data.frame(fm16.1$data[, c("sbp", "HTN","YearsFromV1_c",
 printCoefmat(summary(fm16.1)$tTable, has.Pvalue = TRUE, P.values = TRUE)
 ```
 
-hypertension and male sex were associated with higher SBP. time and the time by sex interaction not significant
+The initial model included hypertension status, centered time, sex, and the interaction between time and sex as fixed effects. A random intercept was included for each participant to account for differences in individual baseline SBP values. This model allows each participant to have their own starting level of SBP while estimating a common time trend for each sex. The fixed effects results show a strong positive association between hypertension and SBP. Participants with hypertension have an estimated SBP approximately 10.79 units higher than participants without hypertension after accounting for the other variables in the model. This association was significant at the p < 0.001level. Male participants also have higher estimated SBP than female participants with an estimated difference of approximately 1.85 units and p = 0.0002. The estimated time coefficient is -0.058 but this effect was not statistically significant with p = 0.305. The model included a time by sex interaction and this coefficient represented the estimated time trend for the reference group females. The interaction coefficient was -0.128 indicating that the estimated time slope for males was more negative than the slope for females. However, the interaction was not statistically significant with p = 0.165. There was therefore not sufficient evidence from this model to conclude that SBP changed at different rates for males and females. Hypertension status and sex were significantly associated with SBP while the estimated time trend and the difference in time trends between sexes were not statistically significant in this initial model.
 
 ## Subject Grouping and Model Hierarchy
 
@@ -173,6 +177,8 @@ levels(grpF)[1:5]
 range(xtabs(~grpF))
 ```
 
+The subject grouping information shows that participants contributed between one and three measurements. This structure supports the use of a mixed-effects model because observations from the same participant are not assumed to be independent. The random intercept accounts for some participants that may consistently have higher or lower SBP values than others. Without the participant level term the model would not appropriately account for the clustering of repeated measurements within individuals.
+
 ## Estimated Random-Effects Variance (D Matrix)
 
 ```{r dMatre}
@@ -180,7 +186,7 @@ getVarCov(fm16.1, individual = "2")
 VarCorr(fm16.1)
 ```
 
-random intercept variance was 97.84 SD = 9.89 showing differences in baseline SBP between subjects
+The estimated random intercept variance is 97.84 with a standard deviation of 9.89. This indicates meaningful variations in baseline SBP between participants. Participants differ in their underlying SBP levels even after accounting for hypertension status, sex, and time. The residual variance is estimated to be 167.43 corresponding to a residual standard deviation of 12.94. This accounts for the remaining within participant variation that was not explained by the fixed effects or the participant specific random intercept. A substantial portion of the total variability in SBP was associated with differences in individual baseline levels rather than only with the predictors included in the fixed effects portion of the model.
 
 ## Conditional Residual Variance (R Matrix)
 
@@ -188,7 +194,7 @@ random intercept variance was 97.84 SD = 9.89 showing differences in baseline SB
 getVarCov(fm16.1, type = "conditional", individual = "2")
 ```
 
-residual variance was 167.43 SD = 12.94 with no conditional residual correlation assumed between visits
+The conditional residual variance-covariance matrix shows a residual variance of approximately 167.43 at each visit. The non diagonal elements are zero indicating that the model assumed no additional residual correlation between visits after accounting for the participant specific random intercept and the fixed effects. The corresponding residual standard deviation is approximately 12.94 at each visit. The initial model assumed that the remaining within participant variability is constant over time. Any correlation between repeated SBP measurements is represented through the shared random intercept rather than through a separate residual correlation structure.
 
 ## Marginal Variance-Covariance and Correlation Matrices
 
@@ -197,7 +203,7 @@ fm16.1cov <- getVarCov(fm16.1, type = "marginal", individual = "2")
 cov2cor(fm16.1cov[[1]])
 ```
 
-marginal correlation between each pair of visits approximately 0.369
+The marginal correlation matrix combines the variability explained by the random intercept with the remaining residual variability. The estimated correlation between each pair of visits is approximately 0.369. This means  SBP measurements from the same participant are positively correlated even after accounting for the fixed effects. The correlation is the same for each pair of visits because the model includes a random intercept and a constant residual variance without an additional residual correlation structure. These results indicate that repeated SBP measurements from the same participant are related to one another. The random intercept model provides a way to account for the dependence while allowing participants to have different underlying systolic blood pressure levels.
 
 # 4. Modeling Heterogeneous Residual Variance
 
@@ -207,7 +213,7 @@ marginal correlation between each pair of visits approximately 0.369
 fm16.2 <- update(fm16.1, weights = varExp(form = ~ YearsFromV1_c), data = longway_model)
 ```
 
-M16.2 allows residual variance to change exponentially over time
+The next model being assessed M16.2 extends the initial model by allowing the residual variance to change over time.  The exponential variance function is included in order to determine if varaibility in systolic blood pressure measures are increased or decreased as time from visit 1 changes.  The assumption of constant residual variance in M16.1 may not fully capture the data, and as such the extension into M16.2 is importnat so that uncertainty is not misrepresented.  M16.2 allows the residual variance to change exponentially as a function of centered time.  The random intercept structure is retained so that the model continues to account for any differences in the participants baseline SBP measures while allowing the within participant residual variability to change.
 
 ## Variance-Covariance Structure for M16.2
 
@@ -219,7 +225,7 @@ fm16.2cov <- getVarCov(fm16.2, type = "marginal", individual = "2")
 cov2cor(fm16.2cov[[1]])
 ```
 
-Residual standard deviations increased across visits from 10.96 to 14.88
+The estimated residual variances are 120.16, 163.05, and 221.27 respectively. Residual standard deviations increased across visits from 10.96 to 14.88.  The model provides evidence that the assumption of a constant residual could be limiting.   The marginal correlations also differ across.  In contrast to the inital model, the correlations are no longer identical because residual variance is being allowed to vary over time.
 
 ## Residual Diagnostics for M16.2
 
@@ -229,7 +235,7 @@ Residual plots and Q-Q plots used to check model fit, variability, and normality
 plot(fm16.2)
 ```
 
-Centered around zero no grouping
+Residuals appear generally centered around zero with no obvious grouping patterns.  There is support for the performance of the fitted model.
 
 ### Pearson Residuals Over Time and by Sex
 
@@ -238,7 +244,7 @@ plot(fm16.2, resid(., type = "pearson") ~ YearsFromV1_c | sex.f)
 bwplot(resid(fm16.2, type = "p") ~ visit.f | sex.f, data = longway_model)
 ```
 
-Centered around zero no grouping
+The residuals appear generally centered around zero across the observed time range. No clear  separation by sex was apparent. The boxplots by visit and sex similarly showed residuals centered near zero without an obvious pattern. Residual variability should still be considered because the purpose of M16.2 is to allow  variability over time.
 
 ### Normal Q-Q Plots of Residuals and Random Effects
 
@@ -247,7 +253,7 @@ qqnorm(fm16.2, ~resid(.) | visit.f)
 qqnorm(fm16.2, ~ranef(.))
 ```
 
-Approximately normal no assumptions violated
+Points all follow general pattern assumed of normality.  There is slight deviation in the tails expected of larger data.  
 
 ## Identification of Potentially Outlying Residuals
 
@@ -263,7 +269,7 @@ nrow(outliers)
 head(outliers$subjid)
 ```
 
-254 observations had absolute Pearson residuals above the 5% cutoff
+254 observations had absolute Pearson residuals above the 5% cutoff.
 
 ## Population-Level and Subject-Specific Predictions
 
@@ -291,7 +297,7 @@ print(p1)
 print(p2)
 ```
 
-plots compare population-level predictions with subject-specific predicted SBP trajectories
+Predicted SBP values are generated to evaluate the population level trends and the individual trajectories.  Population level predictions are obtained using level zero including the fixed effects estimates but excluding participant specific random effects.  They represent the expected patterns in SBP for individuals with the specified hypertension status and sex at different times.  The marginal prediction plot displays seprate predicted trajectories for the hypertension status and sex combinations so that we can compare the estimated population level SBP patterns while holding the other variables constant.  Subject specific predictions are generated using level one incorporating the estimated participant specific random effects.  This accounts for the differences in individual baseline levels so trajectories are more specific to the participant.
 
 # 5. Modeling Random-Effects Structures
 
@@ -303,7 +309,7 @@ getVarCov(fm16.3, individual = "2")
 intervals(fm16.3, which = "var-cov")
 ```
 
-random intercept and slope SDs were 10.05 and 0.83 with strong positive estimated correlation of 0.82
+M16.3 includes a random intercept anda random slop for centered time.  This allows each participant to have an individual starting SBP level and an individual rate of change over time.   Random intercept and slope SDs were 10.05 and 0.83 with strong positive estimated correlation of 0.82. This indicates participants varied in their baseline SBP levels and also differ in their individual time trends.  The strong correlation suggests participants with higher underling SBP levels tend to have more positive time slops. 95% CI (0.679, 0.9) suggests further evidence of a positive relationship between individual baseline levels and time trends.
 
 ## Random-Effects Model with Independent Intercept and Slope (M16.4)
 
@@ -312,7 +318,7 @@ fm16.4 <- update(fm16.3, random = list(subjid = pdDiag(~ YearsFromV1_c)), data =
 intervals(fm16.4)
 ```
 
-M16.4 estimated separate random intercept and slope variances while assuming they were independent
+M16.4 estimated separate random intercept and slope variances while assuming they were independent. The estimated random intercept standard deviation was approximately 10 and the random slope standard deviation is approximately 0.68. These estimates are similar to M16.3 although the random slope estimate is slightly smaller when the covariance is constrained to zero. Comparing M16.3 and M16.4 shows a substantial improvement in model fit when the correlation between random effects is allowed.  LR test statistic is 155.541 with a p value < 0.0001.
 
 ## Testing the Random-Effects Covariance Structure
 
@@ -320,7 +326,7 @@ M16.4 estimated separate random intercept and slope variances while assuming the
 anova(fm16.4, fm16.3)
 ```
 
-LR test compared correlated and independent random-effects structures fm16.3 Better fit lower AIC
+LR test compared correlated and independent random effects structures. M16.3 also has a lower AIC indicating better fit.  These findings do not support the independence assumption in M16.4.  Allowing the random intercept and random slope to be correlated provided better results, and M16.3 is preferred over M16.4.
 
 ## Simplified Fixed-Effects Model (M16.5)
 
@@ -332,7 +338,7 @@ summary(fm16.5)$tTable
 intervals(fm16.5, which = "var-cov")
 ```
 
-M16.5 hypertension, time, and sex were significant predictors of SBP
+M16.5 examines whetehr the interaction term is necessary. Hypertension, time, and sex were significant predictors of SBP when removing the interaction term.  Removing the interaction term made the fixed effects remain significant.  The time coefficient was -.108 with a p value of 0.0208 suggesting a slight decrease in SBP over time when a common time slope is assumed for males and females.
 
 ## Variance-Covariance Structure for M16.5
 
@@ -344,7 +350,7 @@ fm16.5cov <- getVarCov(fm16.5, type = "marginal", individual = "2")
 cov2cor(fm16.5cov[[1]])
 ```
 
-M16.5 estimates random intercept and slope SDs of 10.00 and 0.68 with residual SD of 12.66. Marginal correlations between visits ranged from 0.347 to 0.380
+M16.5 estimates random intercept and slope SDs of 10.00 and 0.68 with residual SD of 12.66. Marginal correlations between visits ranged from 0.347 to 0.380.
 
 # 6. Alternative Residual Variance Structures and Model Comparison
 
@@ -354,7 +360,7 @@ M16.5 estimates random intercept and slope SDs of 10.00 and 0.68 with residual S
 fm16.6 <- update(fm16.3, weights = varIdent(form = ~1 | visit.f))
 ```
 
-M16.6 allows residual variance to differ across the three visits
+M16.6 allows residual variance to differ across the three visits.  Allowing a separate residual variance for each visit provides felxibility and allows the model to account for differences in unexplained SBP variability at specific time points.
 
 ## Likelihood-Ratio Test for the Variance Function
 
@@ -362,7 +368,7 @@ M16.6 allows residual variance to differ across the three visits
 anova(fm16.3, fm16.6)
 ```
 
-test evaluats whether visit-specific residual variances improved model fit. M16.6 better fit lower AIC
+The LR test compares M16.3 with M16.6 to determine whether allowing visit specific residual variances improves model fit. The LR statistic was 40.80 with a p value < 0.0001. This result provides evidence that the visit specific residual variance structure improves the model when compared with the constant residual variance structure in M16.3. The AIC also decreased from 65182.17 for M16.3 to 65145.37 for M16.6. Lower AIC indicates better model fit. This supports the use of the more flexible residual variance structure. Results suggest that residual variability differs across visits and that accounting for these differences improves the model. M16.6 provides a better fit than M16.3.
 
 ## AIC Comparison of Candidate Models
 
@@ -373,11 +379,13 @@ fm16.5ml <- update(fm16.5, method = "ML")
 anova(fm16.4ml, fm16.5ml)
 ```
 
-AIC used to compare candidate models.  M16.3 best fit lowest AIC
+AIC used to compare candidate models.  M16.3 best fit lowest AIC.
 
 # 7. Testing the Random-Effects Structure Using REML
 
 ## Testing for the Presence of Random Intercepts
+
+Random intercept model was compared with a model that did not include the random effects.
 
 ### Mixture Chi-Square Approximation
 
@@ -388,7 +396,7 @@ anova.res <- anova(vis.gls1a, fm16.1)
 (anova.res[["p-value"]][2])/2
 ```
 
-mixture chi square test strongly supports including random intercepts
+The mixture chi square test strongly supports including random intercepts.
 
 ### Simulation-Based Test Using exactRLRT()
 
@@ -396,7 +404,7 @@ mixture chi square test strongly supports including random intercepts
 RLRsim::exactRLRT(fm16.1_fixed, nsim = 100)
 ```
 
-exact RLRT also strongly supports random intercepts
+The exact RLRT also strongly supports random intercepts.  This indicates participants have different baseline SBP levels and should be accounted for.
 
 ## Testing for Random Slopes
 
@@ -404,7 +412,7 @@ exact RLRT also strongly supports random intercepts
 fm16.7 <- update(fm16.4, weights = NULL, data = longway_model)
 ```
 
-M16.7 adds subject specific time slopes to the random-effects structure
+M16.7 adds subject specific time slopes to the random effects structure.
 
 ### Mixture Chi-Square Approximation
 
@@ -415,7 +423,7 @@ RLRT <- an.res[["L.Ratio"]][2]
 .5*pchisq(RLRT, 1, lower.tail = FALSE) + .5*pchisq(RLRT, 2, lower.tail = FALSE)
 ```
 
-mixture chi square test supports random slopes
+The mixture chi square test supports random slopes.
 
 ### Simulation-Based Test Using exactRLRT()
 
@@ -448,7 +456,7 @@ stopifnot(
 RLRsim::exactRLRT(m = mAux_fixed, m0 = m0_fixed, mA = mA_fixed, nsim = 100)
 ```
 
-exact RLRT return p less than 0.001 also supporting random slopes
+The exactRLRT returns p less than 0.001 also supporting random slopes.  This supports including random slops because the subjects appear to have different SBP trends over time.
 
 ### Simulated Null Distribution
 
@@ -456,6 +464,8 @@ exact RLRT return p less than 0.001 also supporting random slopes
 vis.lme2.sim <- simulate(fm16.1, m2 = fm16.7, nsim = 50)
 plot(vis.lme2.sim, df = c(1,2), abline = c(0,1,lty = 2))
 ```
+
+Simulation was also used to examine the LR statistic under the null model.  This is another way to evaluate whether adding the random slopes improved the model and the results are consistent with the previous tests in support of allowing individual time trends.
 
 # 8. Fitting Mixed-Effects Models Using lme4
 
@@ -466,7 +476,7 @@ fm16.1mer <- lmer(sbp ~ HTN + YearsFromV1_c*sex.f + (1|subjid), data = longway_m
 print(fm16.1mer, corr = FALSE)
 ```
 
-lmer() estimates nearly identical to earlier lme() estimates
+The initial model is fitted again using lmer() to compare against lme(). Estimates are nearly identical to earlier lme() estimates.  Hypertension effect was approximately 10.79 and the male effect was 1.85 and the random intercept and residual standard deviations were 9.89 and 12.94.
 
 ## Correlation Matrix of Fixed-Effects Estimates
 
@@ -478,7 +488,7 @@ rownames(corb) <- nms
 corb
 ```
 
-fixed effect correlation matrix shows relationships among the estimated regression coefficients
+Fixed effect correlation matrix shows relationships among the estimated regression coefficients.
 
 ## Estimated Variance Components
 
@@ -487,7 +497,7 @@ VarCorr(fm16.1mer)
 sgma <- sigma(fm16.1mer) #sigma hat
 ```
 
-random intercept SD was 9.89, and the residual SD was 12.94
+Random intercept SD was 9.89 and the residual SD was 12.94.  These results are consistent with the lme() model and shows there is variation both between and within participant repeated measures.
 
 ## Marginal Variance-Covariance Matrix
 
@@ -499,7 +509,7 @@ str(getME(fm16.1mer, "flist"))
 # V[3:6, 3:6]
 ```
 
-marginal covariance matrix combines subject level and residual variability
+Marginal covariance matrix combines subject level and residual variability.  Because the observations from the same subject share a random intercept their SBP measures are correlated accounting for the repeated measures structure of the data.
 
 # 9. Fixed-Effects Inference Using lmer()
 
@@ -513,7 +523,7 @@ tTable <- cbind(coefs, ddf, pT)
 printCoefmat(tTable, P.values = TRUE, has.Pvalue = TRUE)
 ```
 
-Hypertension and sex were significant. time and the time by sex interaction were not significant
+Hypertension and sex were significant meaning participants with hypertension and male participants had higher SBP. Time and the time by sex interaction were not significant.
 
 ## Sequential F-Tests
 
@@ -527,7 +537,7 @@ within(dtaov, {
 })
 ```
 
-Sequential F-tests found significant effects for hypertension time and sex but not interaction
+Sequential F-tests found significant effects for hypertension time and sex but not interaction.  The time result differs from the t test because the sequential F test evaluates terms in order.  
 
 # 10. Simulation-Based Inference for M16.1
 
@@ -546,7 +556,7 @@ SimD1summ <- apply(simD1, 2, function(y){
 })
 ```
 
-Fifty datasets were simulated from the fitted random intercept model
+Fifty datasets were simulated from the fitted random intercept model.  Each dataset is refitted and the fixed effects estimates and variance components are collected to help show how the estimates could vary across simulated data.
 
 ## Extracting Fixed-Effects and Variance-Component Estimates
 
@@ -570,7 +580,7 @@ ptE <- apply(betaE, 1, FUN = function(x){
 cbind(betaEm, t(betaEq), ptE)
 ```
 
-Simulated estimates support positive effects for hypertension and sex while time and the interaction vary around zero
+Simulated estimates support positive effects for hypertension and sex while time and the interaction vary around zero.
 
 ## Simulation-Based Variance-Component Summaries
 
@@ -582,7 +592,7 @@ rndEq <- apply(rndE, 1, FUN = function(x) quantile(x, c(0.5, 0.025, 0.975)))
 cbind(rndEm, t(rndEq))
 ```
 
-Average simulated SDs were 9.92 for random intercepts and 12.92 for residual errors
+Average simulated SDs were 9.92 for random intercepts and 12.92 for residual errors.  These values are clsoe to the original model estimates.
 
 ## Density Plots of Simulated Parameter Estimates
 
@@ -596,7 +606,7 @@ densityplot(~value | variable, data = melt(parSimD1s), scales = list(relation = 
 detach(package:reshape)
 ```
 
-Density plots display the simulated distributions of the model's parameter estimates
+Density plots display the simulated distributions of the model's parameter estimates.  Results were similar to those from the original model.
 
 # 11. Additional Tests for Random Intercepts and Random Slopes
 
@@ -609,14 +619,14 @@ RLRTstat <- -2 * as.numeric(logLik(vis.lm2, REML = TRUE) - logLik(fm16.1mer))
 0.5 * pchisq(RLRTstat, 1, lower.tail = FALSE)
 ```
 
-additional LR test strongly supports including random intercepts
+Additional LR test strongly supports including random intercepts.
 
 ```{r rightRight}
 require(RLRsim)
 exactRLRT(fm16.1mer, nsim = 100)
 ```
 
-exact RLRT also supported random intercepts
+The exactRLRT also supported random intercepts.
 
 ```{r instrumental}
 lm2sim <- simulate(vis.lm2, nsim = 50)
@@ -630,7 +640,9 @@ RLRTstatSim <- apply(lm2sim, 2, function(y){
 mean(RLRTstat <= RLRTstatSim) #empirical p value
 ```
 
-None of the 50 simulated statistics exceed the observed statistic giving empirical p value of 0
+None of the 50 simulated statistics exceed the observed statistic giving empirical p value of 0.
+
+The random intercept model was tested again using lmer(). Both the mixture chi square test and exactRLRT() strongly support including random intercepts. In the additional simulation none of the 50 simulated test statistics exceed the observed statistic. These findings align with  earlier results and support that participants had differences in baseline SBP.
 
 ## Random-Slope Model Using lmer() (M16.7)
 
@@ -642,7 +654,7 @@ unlist(VarCorr(fm16.2mer))
 sigma(fm16.2mer)
 ```
 
-M16.7 estimates random intercept variance of 99.92 random slope variance of 0.445 and residual SD of 12.66
+M16.7 estimates random intercept variance of 99.92 random slope variance of 0.445 and residual SD of 12.66.  These results suggest that subjects differ in both their baseline SBP and as well how their SBP changes over time.
 
 ## Testing the Fixed time by sex Interaction
 
@@ -651,7 +663,7 @@ fm16.2aux <- update(fm16.2mer, . ~ . - sex.f:YearsFromV1_c)
 anova(fm16.2aux, fm16.2mer)
 ```
 
-interaction was not significant
+The interaction is tested by comparing models with and without the time by sex term. The LR test produced a p value of 0.1739. Since this is greater than 0.05 the interaction is not significant. Removing it does not significantly hinder model fit so a common time effect for both sexes is supported.
 
 ## Testing the Need for Random Slopes
 
@@ -664,7 +676,7 @@ RLRTstat <- -2 * as.numeric(RML0 - RMLa)
 .5 * pchisq(RLRTstat, 1, lower.tail = FALSE) + .5 * pchisq(RLRTstat, 2, lower.tail = FALSE)
 ```
 
-mixture chi square test supports random slope
+The mixture chi square test produces a p value of 0.0375 supporting the inclusion of random slopes.
 
 ### Simulation-Based Test Using exactRLRT()
 
@@ -674,13 +686,13 @@ mAux <- lmer(sbp ~ HTN + YearsFromV1_c + sex.f + sex.f:YearsFromV1_c + (0 + Year
 exactRLRT(m = mAux, m0 = fm16.1mer, mA = fm16.2mer, nsim = 100)
 ```
 
-exact RLRT supported random slopes
+The exactRLRT supports random slopes as well.  Both tests support a different rate of SBP change over time in participants.  The random slop structure is therefore preferred over a random intercept only model.
 
 # 12. Final Model Assessment and Conclusions
 
 ## Summary of Model Comparisons
 
-Random intercepts were strongly supported by the likelihood-ratio tests. Random slopes were also supported by mixture chi square and exact RLRT tests. M16.2 shows increasing residual variability across visits. M16.3 best fit
+Random intercepts were strongly supported by the likelihood ratio tests. Random slopes were also supported by mixture chi square and exact RLRT tests. M16.2 shows increasing residual variability across visits. M16.3 had the lowest AIC among M16.1 to M16.4 supporting use of correlated random intercepts and slopes.  The residual variance tests show that allowing variance to differ across visits improves model fit. M16.6 had a lower AIC than M16.3 and the LR test was significant.  Time by sex interaction did not show significant and could be feasibly removed.
 
 ## Interpretation of Fixed Effects
 
@@ -696,4 +708,4 @@ Both methods produced nearly identical fixed effect estimates. Both estimate sim
 
 ## Overall Conclusion
 
-SBP differs between subjects supporting the use of random intercepts. Subjects also showed variation in  SBP changes over time supporting random slopes. Hypertension and sex were important predictors of SBP. time by sex interaction  not supported by the model results. mixed effects models appropriate for accounting for differences between subjects and repeated measurements.  Support for hierarchical 
+The results support using mixed effects models to analyze the data.  SBP differs between subjects supporting the use of random intercepts. Subjects also showed variation in  SBP changes over time supporting random slopes. Hypertension and sex were important predictors of SBP while the time by sex interaction was not supported by the model results. These findings show that mixed effects models are useful for this data because they account for individual differences and the correlation between repeated measurements.
